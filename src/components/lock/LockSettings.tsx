@@ -194,7 +194,8 @@ export function LockSettings() {
               {/* What it waits for: components/lock/LockWatch. */}
               <p className="field-hint" id={`${ids}-auto-lock`}>
                 It waits while you are choosing a photo or a file, or have a sighting or a garden
-                image open to edit, so nothing you are part-way through is lost.
+                image open to edit, so nothing you are part-way through is lost. It waits no
+                longer than twice the time chosen: then it locks, and says what it could not keep.
               </p>
             </>
           )}
