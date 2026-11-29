@@ -888,7 +888,7 @@ function App() {
                 <span className="eyebrow">Garden Pass</span>
                 <strong>
                   {pass.state === 'suspended'
-                    ? 'Your Garden Pass is on hold until Google Play can take the payment.'
+                    ? 'Your Garden Pass is on hold or paused in Google Play.'
                     : pass.state === 'pending'
                       ? 'Your Garden Pass is waiting for a payment to go through.'
                       : 'Your Garden Pass has ended.'}

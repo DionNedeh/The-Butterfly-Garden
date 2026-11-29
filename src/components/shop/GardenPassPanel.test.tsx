@@ -123,10 +123,27 @@ describe('GardenPassPanel', () => {
     expect(await screen.findByText('No purchase was made.')).toBeInTheDocument()
   })
 
-  it('explains a payment on hold', () => {
+  it('describes a suspended Pass as on hold or paused, with a way to fix either', async () => {
+    const user = userEvent.setup()
     renderPanel()
     show('suspended')
-    expect(screen.getByText(/could not take the last payment/i)).toBeInTheDocument()
+    // Play reports account hold and a pause the gardener chose alike, so the
+    // words never blame the payment alone.
+    expect(screen.getByText(/on hold or paused in google play/i)).toBeInTheDocument()
+    expect(screen.getByText(/resume it or update your payment/i)).toBeInTheDocument()
+    expect(screen.queryByText(/could not take the last payment/i)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Open Google Play subscriptions' }))
+    expect(billing.managePassSubscription).toHaveBeenCalled()
+  })
+
+  it('offers the Play subscriptions button only for a suspended Pass', () => {
+    renderPanel()
+    for (const state of ['active', 'pending', 'inactive', 'unavailable'] as const) {
+      show(state)
+      expect(
+        screen.queryByRole('button', { name: 'Open Google Play subscriptions' }),
+      ).toBeNull()
+    }
   })
 
   it('offers to try again when Play cannot be reached', async () => {
@@ -170,9 +187,16 @@ describe('GardenPassPanel', () => {
   it('does not call a Pass on hold ended, or ask the gardener to subscribe again', () => {
     renderPanel()
     show('suspended', true)
-    expect(screen.getByText(/come back once the payment goes through/i)).toBeInTheDocument()
+    expect(screen.getByText(/come back when the pass resumes/i)).toBeInTheDocument()
+    expect(screen.queryByText(/payment goes through/i)).toBeNull()
     expect(screen.queryByText(/has ended/i)).toBeNull()
     expect(screen.queryByText(/subscribe again/i)).toBeNull()
+  })
+
+  it('tells a gardener waiting on a payment that it comes back once the payment goes through', () => {
+    renderPanel()
+    show('pending', true)
+    expect(screen.getByText(/come back once the payment goes through/i)).toBeInTheDocument()
   })
 
   it('says when there is nothing on sale rather than inventing a price', async () => {

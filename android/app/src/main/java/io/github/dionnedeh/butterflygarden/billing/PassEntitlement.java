@@ -25,7 +25,11 @@ public final class PassEntitlement {
         ACTIVE,
         /** Bought with a slow payment method that has not completed yet. */
         PENDING,
-        /** On hold because of a payment problem; fixed in Play's subscription centre. */
+        /**
+         * On hold after a payment failed, or paused by the gardener: Play
+         * reports both alike, so the app says "on hold or paused", and either
+         * is fixed in Play's subscription centre.
+         */
         SUSPENDED,
         /** No current subscription. */
         INACTIVE,

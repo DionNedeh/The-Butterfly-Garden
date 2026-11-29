@@ -241,9 +241,10 @@ Before each release, check every number on the support page
    auto-renewing base plans `monthly` and `yearly`, your prices, and
    optionally a free-trial offer for new subscribers. Play's grace period
    and account hold defaults are fine: during a grace period Play still
-   reports the purchase, so the Pass stays open; during account hold the app
-   asks Play for suspended subscriptions too, closes the Pass and tells the
-   gardener to fix the payment in Google Play.
+   reports the purchase, so the Pass stays open; during account hold, or a
+   pause the gardener chose, the app asks Play for suspended subscriptions
+   too, closes the Pass and says it is on hold or paused, with a button to
+   Play's subscriptions page to resume it or update the payment.
 7. **License testers:** Setup → License testing. Testers buy with test
    payment methods, test subscriptions renew within minutes, and a tester
    can even buy on a sideloaded debug APK from CI as long as the package name
@@ -286,7 +287,8 @@ real phone (ideally one recent and one older, Android 8–10):
       lapse after the test subscription ends → garden notice, Pass items
       hidden but nothing deleted; resubscribe from Settings → "Manage or
       cancel in Google Play" → back in the app the Pass opens by itself;
-      account hold (Play Billing Lab) → "on hold", never "ended";
+      account hold (Play Billing Lab), and a pause → "on hold or paused",
+      never "ended", and "Open Google Play subscriptions" resumes it;
       reinstall → Pass returns after opening the Garden Pass page; airplane
       mode → Pass stays open (up to seven days)
 - [ ] Without ever opening the Garden Pass, Settings shows "Open the Garden

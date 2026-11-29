@@ -294,9 +294,10 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
             return;
         }
         whenConnected(() -> {
-            // Include subscriptions in account hold: otherwise Play leaves them
-            // out, and a subscriber whose payment failed would be told their
-            // Pass had ended instead of how to fix the payment.
+            // Include suspended subscriptions, in account hold or paused:
+            // otherwise Play leaves them out, and a subscriber whose payment
+            // failed, or who paused the Pass, would be told it had ended
+            // instead of how to resume it.
             QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
                 .setProductType(ProductType.SUBS)
                 .includeSuspendedSubscriptions(true)
