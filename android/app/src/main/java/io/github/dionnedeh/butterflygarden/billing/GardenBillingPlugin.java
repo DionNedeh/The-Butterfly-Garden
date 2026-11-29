@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * The Garden Pass, sold and checked through Google Play on this device.
@@ -50,6 +51,12 @@ import java.util.Set;
  * only for someone with a subscription to follow, or just back from that
  * page. A gardener who never looks at the Pass never runs Google's billing
  * code at all.
+ *
+ * One-time content packs (PackOwnership) ride along with those same checks:
+ * whenever Play is asked about the Pass it is asked about packs too, and at
+ * no other moment. Owned packs are kept by product id on the device, so the
+ * app knows them at start-up without asking, and a new install gets them
+ * back when the Garden Pass is opened. None is sold in 4.0.
  *
  * All billing work happens on the main thread, which is where Play delivers
  * its callbacks too, so the fields below are never touched concurrently.
@@ -73,6 +80,10 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
     private static final String SEEN_AT = "seen_at";
     private static final String SEEN_ELAPSED = "seen_elapsed";
     private static final String SEEN_BOOT = "seen_boot";
+    /** The one-time content packs owned, by product id, as Play last said. */
+    private static final String OWNED_PACKS = "owned_packs";
+    /** Set while a pack bought with a slow payment method has not completed. */
+    private static final String PACK_PENDING = "pack_pending";
 
     private BillingClient client;
     private byte[] licenceKey = new byte[0];
@@ -157,6 +168,7 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
                     unasked.put("state", "unasked");
                     unasked.put("fromCache", false);
                     unasked.put("lapsed", prefs().getBoolean(LAPSE_UNSEEN, false));
+                    unasked.put("packs", packs());
                     call.resolve(unasked);
                     return;
                 }
@@ -285,7 +297,10 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
                 // below could not reach Play. A purchase made outside the app
                 // while it is open (in Play's subscription page, say) arrives
                 // here too.
-                if (purchases != null) follow(purchases);
+                if (purchases != null) {
+                    follow(purchases);
+                    followPacks(purchases);
+                }
                 // Then ask Play for the whole picture rather than deciding
                 // from this partial list.
                 checkStatus((decision) -> {
@@ -340,9 +355,59 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
                 }
                 PassEntitlement.Decision decision = PassEntitlement.fromPlay(checked, verifiedActiveAt(), trustedNow());
                 remember(decision);
-                handler.handle(decision);
+                checkPacks(() -> handler.handle(decision));
             }));
         }, () -> handler.handle(unreachable()));
+    }
+
+    /**
+     * Asks Play for the one-time content packs this account holds, only ever
+     * straight after asking about the Pass, so packs wake Google's Billing
+     * Library at no moment the Pass does not. If Play cannot answer, what
+     * this device last knew stands.
+     */
+    private void checkPacks(Runnable done) {
+        QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
+            .setProductType(ProductType.INAPP)
+            .build();
+        client().queryPurchasesAsync(params, (result, purchases) -> getBridge().executeOnMainThread(() -> {
+            if (result.getResponseCode() == BillingResponseCode.OK) {
+                List<PassEntitlement.Purchase> checked = new ArrayList<>();
+                for (Purchase purchase : purchases) checked.add(packRecord(purchase));
+                rememberPacks(PackOwnership.fromPlay(checked));
+            }
+            done.run();
+        }));
+    }
+
+    /** Keeps any pack in a list Play delivered as it was bought, and acknowledges it. */
+    private void followPacks(List<Purchase> purchases) {
+        List<PassEntitlement.Purchase> checked = new ArrayList<>();
+        for (Purchase purchase : purchases) {
+            if (purchase.getProducts().contains(PassEntitlement.PRODUCT_ID)) continue;
+            checked.add(packRecord(purchase));
+        }
+        if (checked.isEmpty()) return;
+        rememberPacks(
+            PackOwnership.withDelivered(ownedPacks(), prefs().getBoolean(PACK_PENDING, false), PackOwnership.fromPlay(checked))
+        );
+    }
+
+    /**
+     * A one-time purchase reduced to what PackOwnership needs, acknowledged
+     * on the way if it needs it. Never consumed: a pack is kept for good.
+     */
+    private PassEntitlement.Purchase packRecord(Purchase purchase) {
+        boolean verified = verified(purchase);
+        boolean purchased = purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED;
+        if (PackOwnership.needsAcknowledging(verified, purchased, purchase.isAcknowledged())) acknowledge(purchase);
+        return new PassEntitlement.Purchase(
+            purchase.getProducts(),
+            purchased,
+            purchase.getPurchaseState() == Purchase.PurchaseState.PENDING,
+            false,
+            verified
+        );
     }
 
     private PassEntitlement.Decision unreachable() {
@@ -467,7 +532,15 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
         status.put("state", decision.state.name().toLowerCase(Locale.ROOT));
         status.put("fromCache", decision.fromCache);
         status.put("lapsed", prefs().getBoolean(LAPSE_UNSEEN, false));
+        status.put("packs", packs());
         return status;
+    }
+
+    /** The packs owned, for the page. */
+    private JSArray packs() {
+        JSArray packs = new JSArray();
+        for (String product : ownedPacks()) packs.put(product);
+        return packs;
     }
 
     private static String outcomeFor(PassEntitlement.Decision decision) {
@@ -532,7 +605,24 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
 
     private boolean following() {
         SharedPreferences prefs = prefs();
-        return verifiedActiveAt() > 0 || prefs.getBoolean(FOLLOWING, false) || prefs.getBoolean(CHECK_REQUESTED, false);
+        boolean followingPass =
+            verifiedActiveAt() > 0 || prefs.getBoolean(FOLLOWING, false) || prefs.getBoolean(CHECK_REQUESTED, false);
+        return PackOwnership.asksAtStartUp(followingPass, prefs.getBoolean(PACK_PENDING, false));
+    }
+
+    private Set<String> ownedPacks() {
+        return new TreeSet<>(prefs().getStringSet(OWNED_PACKS, Collections.<String>emptySet()));
+    }
+
+    private void rememberPacks(PackOwnership.Ownership ownership) {
+        SharedPreferences.Editor edit = prefs().edit();
+        // A fresh set each time: Android asks that the one it hands back is
+        // never changed in place.
+        if (ownership.owned.isEmpty()) edit.remove(OWNED_PACKS);
+        else edit.putStringSet(OWNED_PACKS, new HashSet<>(ownership.owned));
+        if (ownership.pending) edit.putBoolean(PACK_PENDING, true);
+        else edit.remove(PACK_PENDING);
+        edit.apply();
     }
 
     private long verifiedActiveAt() {

@@ -39,7 +39,7 @@ public final class PassEntitlement {
         UNCONFIGURED,
     }
 
-    /** One purchase record, reduced to what the rules need. */
+    /** One purchase record, reduced to what the rules need; PackOwnership reads one-time purchases this way too. */
     public static final class Purchase {
 
         final List<String> products;

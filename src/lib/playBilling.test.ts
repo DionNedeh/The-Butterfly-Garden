@@ -41,6 +41,43 @@ describe('parseStatus', () => {
   })
 })
 
+describe('parseStatus and one-time content packs', () => {
+  it('keeps the packs the native side names, by product id', () => {
+    expect(
+      parseStatus({ state: 'unasked', fromCache: false, lapsed: false, packs: ['pack_meadow', 'pack_moonlit'] }),
+    ).toEqual({
+      state: 'unasked',
+      fromCache: false,
+      lapsed: false,
+      packs: ['pack_meadow', 'pack_moonlit'],
+    })
+  })
+
+  it('leaves packs out when there are none, so the Pass reads exactly as before', () => {
+    expect(parseStatus({ state: 'active', fromCache: false, lapsed: false, packs: [] })).toEqual({
+      state: 'active',
+      fromCache: false,
+      lapsed: false,
+    })
+    expect(parseStatus({ state: 'active', fromCache: false, lapsed: false })).not.toHaveProperty('packs')
+  })
+
+  it('drops anything in the list that is not a product id', () => {
+    expect(
+      parseStatus({ state: 'inactive', packs: ['pack_meadow', 7, null, '', { id: 'x' }] }).packs,
+    ).toEqual(['pack_meadow'])
+    expect(parseStatus({ state: 'inactive', packs: 'pack_meadow' })).not.toHaveProperty('packs')
+  })
+
+  it('never lets a pack open the Pass', () => {
+    expect(parseStatus({ state: 'lifetime', packs: ['garden_pass'] })).toEqual({
+      state: 'unavailable',
+      fromCache: false,
+      lapsed: false,
+    })
+  })
+})
+
 describe('in the PWA', () => {
   it('reports the Pass as unavailable without touching Capacitor', async () => {
     await expect(getPassStatus()).resolves.toEqual({

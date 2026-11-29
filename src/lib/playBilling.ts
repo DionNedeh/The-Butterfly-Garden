@@ -41,6 +41,12 @@ export interface PassStatus {
   fromCache: boolean
   /** A Pass this device had confirmed has ended, and nobody has been told. */
   lapsed: boolean
+  /**
+   * The one-time content packs this Google account owns, by Play product
+   * id, as the native side last verified them; absent when none. A pack is
+   * kept for good, beside the Pass and apart from it. None is sold in 4.0.
+   */
+  packs?: readonly string[]
 }
 
 interface GardenBillingPlugin {
@@ -80,10 +86,14 @@ export function parseStatus(value: unknown): PassStatus {
   if (!isRecord(value)) return UNAVAILABLE
   const state = STATES.find((known) => known === value.state)
   if (!state) return UNAVAILABLE
+  const packs = Array.isArray(value.packs)
+    ? (value.packs as unknown[]).filter((id): id is string => typeof id === 'string' && id !== '')
+    : []
   return {
     state,
     fromCache: value.fromCache === true,
     lapsed: value.lapsed === true,
+    ...(packs.length > 0 ? { packs } : {}),
   }
 }
 

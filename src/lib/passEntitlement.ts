@@ -34,7 +34,8 @@ export function setPassStatus(next: PassStatus): void {
   if (
     next.state === current.state &&
     next.fromCache === current.fromCache &&
-    next.lapsed === current.lapsed
+    next.lapsed === current.lapsed &&
+    String(next.packs) === String(current.packs)
   )
     return
   current = next

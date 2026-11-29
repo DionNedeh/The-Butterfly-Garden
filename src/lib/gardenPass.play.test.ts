@@ -105,6 +105,27 @@ describe('the Garden Pass in the Android app', () => {
     expect(passStatus().state).toBe('suspended')
   })
 
+  it('holds the one-time content packs Play verified, apart from the Pass', async () => {
+    vi.stubEnv('VITE_PLATFORM', 'android')
+    const { gardenPassAccess, passStatus, setPassStatus, subscribeToPassStatus } = await load()
+    expect(passStatus().packs).toBeUndefined()
+    const listener = vi.fn()
+    subscribeToPassStatus(listener)
+    setPassStatus({ state: 'unasked', fromCache: false, lapsed: false, packs: ['pack_meadow'] })
+    expect(listener).toHaveBeenCalledOnce()
+    expect(passStatus().packs).toEqual(['pack_meadow'])
+    // A pack is kept for good; it never opens the Pass.
+    expect(gardenPassAccess('pass-cosmetics').allowed).toBe(false)
+    // The same packs again changes nothing; a new one, or none, does.
+    setPassStatus({ state: 'unasked', fromCache: false, lapsed: false, packs: ['pack_meadow'] })
+    expect(listener).toHaveBeenCalledOnce()
+    setPassStatus({ state: 'unasked', fromCache: false, lapsed: false, packs: ['pack_meadow', 'pack_moonlit'] })
+    expect(listener).toHaveBeenCalledTimes(2)
+    setPassStatus({ state: 'unasked', fromCache: false, lapsed: false })
+    expect(listener).toHaveBeenCalledTimes(3)
+    expect(passStatus().packs).toBeUndefined()
+  })
+
   it("keeps Pass outfits and scenes on screen while Play is slow, and closes them if Play says it ended", async () => {
     vi.stubEnv('VITE_PLATFORM', 'android')
     const { trackPassStatus, gardenPassAccess, canWearItem } = await load()
