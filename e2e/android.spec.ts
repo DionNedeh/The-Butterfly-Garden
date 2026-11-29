@@ -74,6 +74,15 @@ test('runs from the root with no service worker, install prompt or offline banne
   expect(errors).toEqual([])
 })
 
+test('carries the page Capacitor shows when the WebView is too old', async ({ page }) => {
+  const response = await page.goto('/webview-update.html')
+  expect(response?.status()).toBe(200)
+  await expect(
+    page.getByRole('heading', { name: 'The garden needs a newer Android System WebView' }),
+  ).toBeVisible()
+  expect(await seriousViolations(page, 'Android WebView update page')).toEqual([])
+})
+
 test('Settings speaks of the app on this phone, with an About section', async ({
   page,
 }) => {
