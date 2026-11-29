@@ -40,8 +40,40 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    id: 'release-4-0',
+    version: '4.0.0',
+    title: isAndroidApp() ? 'The garden on Android' : 'A lock that keeps its word',
+    sections: [
+      {
+        title: 'The garden lock',
+        items: [
+          'When the garden locks by itself, it still waits for an open form, the image editor or a file you are choosing, but no longer than twice the time you chose. Then it locks, and the lock screen says what it could not keep.',
+        ],
+      },
+      ...(isAndroidApp()
+        ? [
+            {
+              title: 'In the Android app',
+              items: [
+                'The Butterfly Garden comes as an app from Google Play.',
+                'If your phone’s Android System WebView is too old to run the garden, the app shows how to update it instead of a blank screen.',
+              ],
+            },
+            {
+              title: 'Garden Pass',
+              items: [
+                'If your Garden Pass is on hold or paused in Google Play, Settings and the Garden Pass panel say so, and open your Google Play subscriptions, where you can resume it or update your payment.',
+                'Your Garden Pass outfits and scenes stay on screen while the app starts, until Google Play answers.',
+              ],
+            },
+          ]
+        : []),
+    ],
+  },
+  {
     id: 'release-3-9',
     version: '3.9.0',
+    releasedOn: '2026-11-01',
     title: 'Steadier underneath',
     sections: [
       {

@@ -30,6 +30,14 @@ describe('release notes', () => {
     expect(currentRelease.version).toBe(__APP_VERSION__)
   })
 
+  it('keeps the 3.9 notes as they went out', () => {
+    // 3.9 went live on 1 November with #76, the last of that day's four.
+    const nine = getRelease('release-3-9')
+    expect(nine?.version).toBe('3.9.0')
+    expect(nine?.releasedOn).toBe('2026-11-01')
+    expect(nine?.sections.flatMap((section) => section.items).join(' ')).not.toMatch(/twice the time|WebView|on hold/)
+  })
+
   it('keeps the 3.8 notes as they went out', () => {
     // 3.8 went live on 1 November, after 3.6 and 3.7 that morning.
     const eight = getRelease('release-3-8')
