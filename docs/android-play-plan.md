@@ -2,7 +2,8 @@
 
 **Status:** phases 0 to 4 are built; phase 5, the release candidate, is under
 way (section 5). The app is not on Google Play yet. Agreed with the owner on
-28–29 September 2026; status last checked against the code on 1 November 2026.
+28–29 September 2026; status last checked against the code on 29 November 2026
+(the Pass licence key is still empty and nothing is on Google Play).
 What is left for the first release, 4.0, is in
 [plans/4.0-android-packaging.md](plans/4.0-android-packaging.md); the owner's
 decisions in section 7 are D-1 to D-3 of
@@ -139,7 +140,10 @@ also Android lint, JVM unit tests and a debug build.
    is in place.
 4. **Store readiness.** Done, as drafts for the owner: privacy policy page
    (`public/privacy.html`), listing text, screenshots, Play Console answers
-   and third-party notices (`docs/play-store/README.md`).
+   and third-party notices (`docs/play-store/README.md`). The listing text was
+   rewritten for 4.0 on 29 November 2026 to cover the features since 3.0. The
+   screenshots still predate those features and are to be made again before
+   4.0 (P-5 of [plans/4.0-android-packaging.md](plans/4.0-android-packaging.md)).
 5. **Release candidate.** Under way. Built: the signed bundle, made only on
    request by `android.yml`'s `release` job from the `play-release`
    environment's secrets. The features since 3.0 (breathing, the comfort
