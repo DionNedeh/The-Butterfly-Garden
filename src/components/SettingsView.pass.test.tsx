@@ -7,8 +7,10 @@ import type { PassState } from '../lib/playBilling'
 vi.mock('../lib/native', () => ({ saveTextDocument: vi.fn() }))
 vi.mock('../lib/playBilling', () => ({
   getPassStatus: vi.fn(() => new Promise(() => undefined)),
-  managePassSubscription: vi.fn(() => Promise.resolve(true)),
   onPassStatusChange: vi.fn(() => () => undefined),
+}))
+vi.mock('../lib/passPurchase', () => ({
+  managePassSubscription: vi.fn(() => Promise.resolve(true)),
 }))
 
 /**
@@ -20,7 +22,7 @@ async function renderPassCard(state: PassState) {
   vi.resetModules()
   const { SettingsView } = await import('./SettingsView')
   const { setPassStatus } = await import('../lib/passEntitlement')
-  const billing = await import('../lib/playBilling')
+  const billing = await import('../lib/passPurchase')
   const onOpenGardenPass = vi.fn()
   setPassStatus({ state, fromCache: false, lapsed: false })
   render(

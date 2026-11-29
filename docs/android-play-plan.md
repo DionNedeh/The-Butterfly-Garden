@@ -87,7 +87,9 @@ Same React app, two builds
 **Built.** Native: `android/app/src/main/java/.../billing/` —
 `GardenBillingPlugin` (Play Billing Library 9.1), `PassEntitlement` (every
 rule, JVM-tested) and `PurchaseSignature` (licence-key check, JVM-tested).
-Web: `src/lib/playBilling.ts` (typed, validating bridge),
+Web: `src/lib/playBilling.ts` (typed, validating bridge for the Pass's
+state, which start-up needs), `src/lib/passPurchase.ts` (offers, purchase
+and Play's subscription page, loaded with the pages that use them),
 `src/lib/passEntitlement.ts` (the store), `playProvider` in
 `src/lib/gardenPass.ts`, `src/lib/passOffers.ts` (offer wording) and
 `src/components/shop/GardenPassPanel.tsx`. Settings has the Garden Pass card
@@ -114,7 +116,10 @@ Native (`GardenBilling`, Java):
 - opens Play's subscription centre for manage/cancel;
 - keeps the last verified result in app-private storage, excluded from
   backups, honoured for up to 7 days when Play cannot be reached, never for
-  someone who was never verified.
+  someone who was never verified;
+- answers a subscriber's app at start-up from that result at once, on the
+  same terms, so Pass outfits and scenes are on screen from the first frame,
+  then asks Play and replaces it with Play's answer as soon as it comes.
 
 Web side: a Play provider with source `verified-provider`, and a small store
 so the tree re-renders when entitlement changes. Entitlement is never read

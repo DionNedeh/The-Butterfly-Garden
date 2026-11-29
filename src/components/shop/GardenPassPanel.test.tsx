@@ -2,19 +2,25 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPassStatus } from '../../lib/passEntitlement'
-import * as billing from '../../lib/playBilling'
-import type { PassOffer, PassState } from '../../lib/playBilling'
+import * as playBilling from '../../lib/playBilling'
+import * as passPurchase from '../../lib/passPurchase'
+import type { PassState } from '../../lib/playBilling'
+import type { PassOffer } from '../../lib/passPurchase'
 import { GardenPassPanel } from './GardenPassPanel'
 
 vi.mock('../../lib/playBilling', () => ({
   // Never answers unless a test says so, so each test sets the state itself.
   getPassStatus: vi.fn(() => new Promise(() => undefined)),
-  getPassOffers: vi.fn(),
-  subscribeToPass: vi.fn(),
-  managePassSubscription: vi.fn(() => Promise.resolve(true)),
   dismissPassLapseNotice: vi.fn(() => Promise.resolve()),
   onPassStatusChange: vi.fn(() => () => undefined),
 }))
+vi.mock('../../lib/passPurchase', () => ({
+  getPassOffers: vi.fn(),
+  subscribeToPass: vi.fn(),
+  managePassSubscription: vi.fn(() => Promise.resolve(true)),
+}))
+
+const billing = { ...playBilling, ...passPurchase }
 
 const monthlyTrial: PassOffer = {
   basePlanId: 'monthly',

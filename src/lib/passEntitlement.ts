@@ -54,9 +54,21 @@ export async function refreshPassStatus(): Promise<void> {
  * device is following a subscription (otherwise the state is "unasked");
  * after that, every change Play reports, including the native re-check each
  * time a subscriber reopens the app.
+ *
+ * A subscriber this device confirmed recently is answered at once with that
+ * confirmation (fromCache), so the Pass's outfits and scenes stay on screen
+ * while Play is slow; Play's own answer then follows as a change and
+ * replaces it. Once Play has spoken, the start-up answer, which may be the
+ * provisional one, is never let back over it.
  */
 export function trackPassStatus(): Unsubscribe {
-  const stop = onPassStatusChange(setPassStatus)
-  void getPassStatus({ ask: false }).then(setPassStatus)
+  let heard = false
+  const stop = onPassStatusChange((next) => {
+    heard = true
+    setPassStatus(next)
+  })
+  void getPassStatus({ ask: false }).then((next) => {
+    if (!heard) setPassStatus(next)
+  })
   return stop
 }

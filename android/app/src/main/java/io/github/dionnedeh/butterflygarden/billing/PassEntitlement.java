@@ -140,6 +140,20 @@ public final class PassEntitlement {
         return new Decision(State.UNAVAILABLE, false, false, verifiedActiveAt);
     }
 
+    /**
+     * The answer to give as a subscriber's app starts, before Play has
+     * answered: the Pass this device last confirmed, honoured exactly as
+     * whenPlayUnreachable honours it, or null to wait for Play. So the Pass's
+     * outfits and scenes stay on screen from the first frame, yet nobody Play
+     * never confirmed is let in, and nothing older than OFFLINE_TRUST_MS by
+     * trustedNow is either. Play's own answer replaces it as soon as it
+     * comes, and closes the Pass if it has ended.
+     */
+    public static Decision provisional(long verifiedActiveAt, long now) {
+        Decision offline = whenPlayUnreachable(verifiedActiveAt, now);
+        return offline.state == State.ACTIVE ? offline : null;
+    }
+
     /** Without a licence key nothing can be verified, so nothing is granted. */
     public static Decision unconfigured() {
         return new Decision(State.UNCONFIGURED, false, false, 0);

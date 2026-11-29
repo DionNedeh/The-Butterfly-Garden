@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyState } from './progression'
 import type { AppState } from '../types'
+import type { PassStatus } from './playBilling'
 
 vi.mock('./playBilling', () => ({
   getPassStatus: vi.fn(),
@@ -102,5 +103,63 @@ describe('the Garden Pass in the Android app', () => {
     await vi.waitFor(() => expect(passStatus().state).toBe('active'))
     push?.(status('suspended'))
     expect(passStatus().state).toBe('suspended')
+  })
+
+  it("keeps Pass outfits and scenes on screen while Play is slow, and closes them if Play says it ended", async () => {
+    vi.stubEnv('VITE_PLATFORM', 'android')
+    const { trackPassStatus, gardenPassAccess, canWearItem } = await load()
+    const playBilling = await import('./playBilling')
+    // The native side answers at once from this device's last confirmation.
+    vi.mocked(playBilling.getPassStatus).mockResolvedValueOnce({
+      state: 'active',
+      fromCache: true,
+      lapsed: false,
+    })
+    let push: ((next: PassStatus) => void) | undefined
+    vi.mocked(playBilling.onPassStatusChange).mockImplementationOnce((handler) => {
+      push = handler
+      return () => undefined
+    })
+    trackPassStatus()
+    await vi.waitFor(() => expect(gardenPassAccess('pass-backdrops').allowed).toBe(true))
+    expect(canWearItem([], { id: 'royal-monarch-crown', premium: true })).toBe(true)
+    // Play, when it answers, has the last word.
+    push?.({ state: 'inactive', fromCache: false, lapsed: true })
+    expect(gardenPassAccess('pass-backdrops').allowed).toBe(false)
+    expect(gardenPassAccess('pass-cosmetics').allowed).toBe(false)
+  })
+
+  it('never lets the start-up answer back over one Play has already given', async () => {
+    vi.stubEnv('VITE_PLATFORM', 'android')
+    const { trackPassStatus, passStatus } = await load()
+    const playBilling = await import('./playBilling')
+    let answerStartUp: ((value: PassStatus) => void) | undefined
+    vi.mocked(playBilling.getPassStatus).mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerStartUp = resolve
+      }),
+    )
+    let push: ((next: ReturnType<typeof status>) => void) | undefined
+    vi.mocked(playBilling.onPassStatusChange).mockImplementationOnce((handler) => {
+      push = handler
+      return () => undefined
+    })
+    trackPassStatus()
+    push?.(status('inactive'))
+    answerStartUp?.({ state: 'active', fromCache: true, lapsed: false })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(passStatus().state).toBe('inactive')
+  })
+
+  it('grants nothing at start-up to someone Play never confirmed', async () => {
+    vi.stubEnv('VITE_PLATFORM', 'android')
+    const { trackPassStatus, gardenPassAccess, passStatus } = await load()
+    const playBilling = await import('./playBilling')
+    // No confirmation on this device, so no provisional answer: the native
+    // side waits for Play, and until then the Pass stays closed.
+    vi.mocked(playBilling.getPassStatus).mockReturnValueOnce(new Promise(() => undefined))
+    trackPassStatus()
+    expect(passStatus().state).toBe('checking')
+    expect(gardenPassAccess('pass-cosmetics').allowed).toBe(false)
   })
 })

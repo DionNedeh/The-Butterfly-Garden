@@ -26,7 +26,8 @@ import {
 import { homeScreenAdvice } from '../lib/install'
 import { MAX_SIGHTING_PHOTOS, photosIn } from '../lib/customBackdrops'
 import { readBackupFile, sealedKind } from '../lib/backupFile'
-import { managePassSubscription, type PassStatus } from '../lib/playBilling'
+import type { PassStatus } from '../lib/playBilling'
+import { managePassSubscription } from '../lib/passPurchase'
 import { usePassStatus } from '../hooks/usePassStatus'
 import { FADE_OUT_CHOICES, type FadeOutMinutes } from '../hooks/useFadeOut'
 import type {
@@ -87,7 +88,7 @@ function passSummary(status: PassStatus): string {
       return 'Open the Garden Pass to check your subscription with Google Play.'
     case 'active':
       return status.fromCache
-        ? 'Your Garden Pass is open. Google Play will confirm it again once it can be reached.'
+        ? 'Your Garden Pass is open. Google Play will confirm it again as soon as it answers.'
         : 'Your Garden Pass is open.'
     case 'pending':
       return 'Google Play is still processing your payment.'

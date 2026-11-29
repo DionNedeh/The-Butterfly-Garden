@@ -141,18 +141,34 @@ public class GardenBillingPlugin extends Plugin implements PurchasesUpdatedListe
      * The Pass's state. With ask=false (the app starting up) Play is only
      * asked for a subscription this device is following; otherwise the answer
      * is "unasked", and the Garden Pass page asks when it is opened.
+     *
+     * A subscriber this device confirmed recently gets a provisional answer
+     * at once (PassEntitlement.provisional), so the Pass is not closed while
+     * Play takes its time; Play is asked straight after, and its answer
+     * arrives as statusChanged and replaces the provisional one.
      */
     @PluginMethod
     public void getStatus(PluginCall call) {
         boolean ask = Boolean.TRUE.equals(call.getBoolean("ask", true));
         getBridge().executeOnMainThread(() -> {
-            if (!ask && licenceKey.length > 0 && !following()) {
-                JSObject unasked = new JSObject();
-                unasked.put("state", "unasked");
-                unasked.put("fromCache", false);
-                unasked.put("lapsed", prefs().getBoolean(LAPSE_UNSEEN, false));
-                call.resolve(unasked);
-                return;
+            if (!ask && licenceKey.length > 0) {
+                if (!following()) {
+                    JSObject unasked = new JSObject();
+                    unasked.put("state", "unasked");
+                    unasked.put("fromCache", false);
+                    unasked.put("lapsed", prefs().getBoolean(LAPSE_UNSEEN, false));
+                    call.resolve(unasked);
+                    return;
+                }
+                PassEntitlement.Decision provisional = PassEntitlement.provisional(verifiedActiveAt(), trustedNow());
+                if (provisional != null) {
+                    call.resolve(status(provisional));
+                    // Retained until the page's listener is attached, should
+                    // Play answer before it is, so Play's word is never lost
+                    // and the provisional answer never outlives it.
+                    checkStatus((decision) -> notifyListeners("statusChanged", status(decision), true));
+                    return;
+                }
             }
             checkStatus((decision) -> call.resolve(status(decision)));
         });

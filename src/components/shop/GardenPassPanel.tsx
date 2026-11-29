@@ -3,13 +3,13 @@ import { gardenBackdrops } from '../../lib/appearance'
 import { shopItems } from '../../data/shopItems'
 import { refreshPassStatus, setPassStatus } from '../../lib/passEntitlement'
 import { summariseOffers, type OfferSummary } from '../../lib/passOffers'
+import { dismissPassLapseNotice } from '../../lib/playBilling'
 import {
-  dismissPassLapseNotice,
   getPassOffers,
   managePassSubscription,
   subscribeToPass,
   type PurchaseOutcome,
-} from '../../lib/playBilling'
+} from '../../lib/passPurchase'
 import { usePassStatus } from '../../hooks/usePassStatus'
 
 const passOutfits = shopItems
