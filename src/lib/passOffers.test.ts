@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { describeOffer, parsePeriod, summariseOffers } from './passOffers'
-import type { PassOffer, PassPricingPhase } from './playBilling'
+import type { PassOffer, PassPricingPhase } from './passPurchase'
 
 const recurring = (formattedPrice: string, billingPeriod: string, priceMicros = 2_490_000): PassPricingPhase => ({
   formattedPrice,

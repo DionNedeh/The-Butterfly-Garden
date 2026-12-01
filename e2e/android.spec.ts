@@ -74,6 +74,15 @@ test('runs from the root with no service worker, install prompt or offline banne
   expect(errors).toEqual([])
 })
 
+test('carries the page Capacitor shows when the WebView is too old', async ({ page }) => {
+  const response = await page.goto('/webview-update.html')
+  expect(response?.status()).toBe(200)
+  await expect(
+    page.getByRole('heading', { name: 'The garden needs a newer Android System WebView' }),
+  ).toBeVisible()
+  expect(await seriousViolations(page, 'Android WebView update page')).toEqual([])
+})
+
 test('Settings speaks of the app on this phone, with an About section', async ({
   page,
 }) => {
@@ -559,7 +568,7 @@ async function setAppActive(page: Page, isActive: boolean) {
   }, isActive)
 }
 
-test('the auto-lock waits while a sighting is written and its photo chosen, and locks once it is put away', async ({
+test('the auto-lock waits while a sighting is written and its photo chosen, locks once it is put away, and waits no longer than twice its time', async ({
   page,
 }) => {
   test.slow()
@@ -595,7 +604,8 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   await expect(choice).toHaveAccessibleDescription(/^It waits while you are choosing a photo or a file/)
 
   // A sighting begun, and a photo chosen: the picker sends the app to the
-  // background for longer than the auto-lock allows.
+  // background for longer than the auto-lock's minute, but inside the twice
+  // that it waits at most (D-5).
   await goTo(page, 'Guide')
   await page.getByRole('button', { name: 'Log a Monarch sighting' }).click()
   const dialog = page.getByRole('dialog', { name: 'Log a sighting' })
@@ -603,7 +613,7 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   const chooser = page.waitForEvent('filechooser')
   await dialog.getByLabel('Add a photo, if you like').click()
   await setAppActive(page, false)
-  await page.clock.fastForward('05:00')
+  await page.clock.fastForward('01:30')
   await setAppActive(page, true)
   await (await chooser).setFiles('src/assets/thumb-cottage-bloom.webp')
   const resting = page.getByRole('heading', { level: 1, name: 'Your garden is resting' })
@@ -611,9 +621,9 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   await expect(dialog.getByLabel('A few words, if you like')).toHaveValue(note)
   await expect(resting).toHaveCount(0)
 
-  // Still open with its words, out of sight again: it waits.
+  // Still open with its words, out of sight again inside the limit: it waits.
   await setAppActive(page, false)
-  await page.clock.fastForward('05:00')
+  await page.clock.fastForward('01:30')
   await setAppActive(page, true)
   await expect(dialog.getByLabel('A few words, if you like')).toHaveValue(note)
   await expect(resting).toHaveCount(0)
@@ -625,6 +635,19 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   await page.clock.fastForward('01:30')
   await setAppActive(page, true)
   await expect(resting).toBeVisible()
+  await page.getByLabel('Passcode', { exact: true }).fill(passcode)
+  await page.getByRole('button', { name: 'Open my garden' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'How the garden works' })).toBeFocused(deriving)
+
+  // A sighting left open past twice the minute out of sight: it locks anyway,
+  // and the lock screen says the sighting was not kept.
+  await page.getByRole('button', { name: 'Log a Monarch sighting' }).click()
+  await dialog.getByLabel('A few words, if you like').fill(note)
+  await setAppActive(page, false)
+  await page.clock.fastForward('05:00')
+  await setAppActive(page, true)
+  await expect(resting).toBeVisible()
+  await expect(page.getByText('The sighting you were writing was not saved when the garden locked.')).toBeVisible()
   await page.getByLabel('Passcode', { exact: true }).fill(passcode)
   await page.getByRole('button', { name: 'Open my garden' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'How the garden works' })).toBeFocused(deriving)

@@ -3,13 +3,13 @@ import { gardenBackdrops } from '../../lib/appearance'
 import { shopItems } from '../../data/shopItems'
 import { refreshPassStatus, setPassStatus } from '../../lib/passEntitlement'
 import { summariseOffers, type OfferSummary } from '../../lib/passOffers'
+import { dismissPassLapseNotice } from '../../lib/playBilling'
 import {
-  dismissPassLapseNotice,
   getPassOffers,
   managePassSubscription,
   subscribeToPass,
   type PurchaseOutcome,
-} from '../../lib/playBilling'
+} from '../../lib/passPurchase'
 import { usePassStatus } from '../../hooks/usePassStatus'
 
 const passOutfits = shopItems
@@ -112,9 +112,11 @@ export function GardenPassPanel({
         {status.lapsed && status.state !== 'active' && (
           <div className="pass-lapse" role="status">
             <p>
-              {status.state === 'suspended' || status.state === 'pending'
-                ? 'Its outfits, scenes and your own backdrops are resting, not deleted, and come back once the payment goes through.'
-                : 'Your Garden Pass has ended. Its outfits, scenes and your own backdrops are resting, not deleted, and come back if you subscribe again.'}
+              {status.state === 'suspended'
+                ? 'Its outfits, scenes and your own backdrops are resting, not deleted, and come back when the Pass resumes.'
+                : status.state === 'pending'
+                  ? 'Its outfits, scenes and your own backdrops are resting, not deleted, and come back once the payment goes through.'
+                  : 'Your Garden Pass has ended. Its outfits, scenes and your own backdrops are resting, not deleted, and come back if you subscribe again.'}
             </p>
             <button className="text-button" onClick={dismissLapse}>
               Dismiss
@@ -150,12 +152,20 @@ export function GardenPassPanel({
           </p>
         )}
 
+        {/* Play reports account hold (a payment that failed) and a pause the
+            gardener chose alike, and the app has no server to ask which, so
+            the words hold for both and the button opens the page that fixes
+            either. */}
         {status.state === 'suspended' && (
-          <p role="status">
-            Your Garden Pass is on hold because Google Play could not take the
-            last payment. Update your payment method in Google Play to open it
-            again.
-          </p>
+          <>
+            <p role="status">
+              Your Garden Pass is on hold or paused in Google Play. Open your
+              Google Play subscriptions to resume it or update your payment.
+            </p>
+            <button className="secondary-button" onClick={() => void manage()}>
+              Open Google Play subscriptions
+            </button>
+          </>
         )}
 
         {status.state === 'unavailable' && (

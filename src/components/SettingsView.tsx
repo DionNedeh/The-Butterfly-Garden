@@ -26,7 +26,8 @@ import {
 import { homeScreenAdvice } from '../lib/install'
 import { MAX_SIGHTING_PHOTOS, photosIn } from '../lib/customBackdrops'
 import { readBackupFile, sealedKind } from '../lib/backupFile'
-import { managePassSubscription, type PassStatus } from '../lib/playBilling'
+import type { PassStatus } from '../lib/playBilling'
+import { managePassSubscription } from '../lib/passPurchase'
 import { usePassStatus } from '../hooks/usePassStatus'
 import { FADE_OUT_CHOICES, type FadeOutMinutes } from '../hooks/useFadeOut'
 import type {
@@ -87,12 +88,13 @@ function passSummary(status: PassStatus): string {
       return 'Open the Garden Pass to check your subscription with Google Play.'
     case 'active':
       return status.fromCache
-        ? 'Your Garden Pass is open. Google Play will confirm it again once it can be reached.'
+        ? 'Your Garden Pass is open. Google Play will confirm it again as soon as it answers.'
         : 'Your Garden Pass is open.'
     case 'pending':
       return 'Google Play is still processing your payment.'
     case 'suspended':
-      return 'Your Garden Pass is on hold because Google Play could not take the last payment.'
+      // Account hold and a pause the gardener chose both arrive as this.
+      return 'Your Garden Pass is on hold or paused in Google Play. Open your Google Play subscriptions to resume it or update your payment.'
     case 'inactive':
       return 'You do not have a Garden Pass. Everything else in the garden is free.'
     case 'unavailable':
@@ -464,6 +466,13 @@ export function SettingsView({
   // A backup is the garden in the clear, lock or no lock: said beside the button.
   const locked = useLockState() === 'unlocked'
   const [passNote, setPassNote] = useState<string>()
+  // Play's own page for the Pass: resume, fix a payment, change or cancel.
+  const managePass = () => {
+    setPassNote(undefined)
+    void managePassSubscription().then((opened) => {
+      if (!opened) setPassNote('Google Play could not be opened on this device.')
+    })
+  }
   useEffect(() => {
     let active = true
     void onCountSetAside?.().then((count) => {
@@ -1097,22 +1106,16 @@ export function SettingsView({
           <h2 id="pass-settings-title">Garden Pass</h2>
           <p role="status">{passSummary(pass)}</p>
           <div className="form-actions">
+            {pass.state === 'suspended' && (
+              <button className="secondary-button" onClick={managePass}>
+                Open Google Play subscriptions
+              </button>
+            )}
             <button className="secondary-button" onClick={onOpenGardenPass}>
               See the Garden Pass
             </button>
             {pass.state !== 'unconfigured' && (
-              <button
-                className="text-button"
-                onClick={() => {
-                  setPassNote(undefined)
-                  void managePassSubscription().then((opened) => {
-                    if (!opened)
-                      setPassNote(
-                        'Google Play could not be opened on this device.',
-                      )
-                  })
-                }}
-              >
+              <button className="text-button" onClick={managePass}>
                 Manage or cancel in Google Play
               </button>
             )}

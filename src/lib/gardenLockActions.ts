@@ -157,8 +157,8 @@ export async function unlockWithPasskey(prfOutput: Uint8Array): Promise<void> {
  * What was open as the garden last locked here that no draft keeps, as each
  * form names itself (`data-lock-loses`): the lock screen says it was not
  * saved. The auto-lock waits while a sighting or a garden image is open
- * (components/lock/LockWatch), but not on a short line of text, and "Lock
- * now", here or in another tab, waits on nothing.
+ * (components/lock/LockWatch), though never past twice its time, and not on
+ * a short line of text; "Lock now", here or in another tab, waits on nothing.
  */
 let notKept: string[] = []
 
@@ -176,16 +176,22 @@ export function forgetNotKept(): void {
  * Lock the garden here: unsaved words are written first, sealed while the
  * key is still here, then the key and the garden read with it are forgotten
  * and the drafts held in memory are let go. `everywhere` locks the other
- * tabs too, as "Lock now" should; auto-lock is this tab's alone.
+ * tabs too, as "Lock now" should; auto-lock is this tab's alone. `alsoLost`
+ * is what else the caller knows will be lost, in the forms' own words.
  */
-export async function lockGarden(everywhere: boolean): Promise<void> {
+export async function lockGarden(everywhere: boolean, alsoLost: readonly string[] = []): Promise<void> {
   // Read while the app is still on the page, before it goes.
   const open = Array.from(
     document.querySelectorAll<HTMLElement>('[data-lock-loses]'),
     (form) => form.dataset.lockLoses ?? '',
   )
+  // Whatever holds the auto-lock is lost to a lock that does not wait, so
+  // one that names nothing is still said, if only roughly.
+  const unnamed = Array.from(document.querySelectorAll('[data-auto-lock-waits]')).some(
+    (form) => !form.closest('[data-lock-loses]'),
+  )
   await flushDrafts()
-  notKept = [...new Set(open.filter(Boolean))]
+  notKept = [...new Set([...open, ...alsoLost, unnamed ? 'what you had open' : ''].filter(Boolean))]
   await gardenRepository.lockNow()
   resetDrafts()
   if (everywhere) tellOtherTabs({ type: 'garden-lock', now: true })

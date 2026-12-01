@@ -9,11 +9,13 @@ import { ShopView } from './ShopView'
 vi.mock('../lib/playBilling', () => ({
   // Play never answers on its own here: each test says what it reports.
   getPassStatus: vi.fn(() => new Promise(() => undefined)),
+  dismissPassLapseNotice: vi.fn(() => Promise.resolve()),
+  onPassStatusChange: vi.fn(() => () => undefined),
+}))
+vi.mock('../lib/passPurchase', () => ({
   getPassOffers: vi.fn(() => new Promise(() => undefined)),
   subscribeToPass: vi.fn(),
   managePassSubscription: vi.fn(() => Promise.resolve(true)),
-  dismissPassLapseNotice: vi.fn(() => Promise.resolve()),
-  onPassStatusChange: vi.fn(() => () => undefined),
 }))
 
 const handlers = {

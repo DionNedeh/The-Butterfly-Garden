@@ -1,18 +1,27 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeBroadcastChannel } from '../../test/fakeBroadcastChannel'
 import { LAZY_PAGE_MS } from '../../test/lazyPage'
 import { getDraft, loadDrafts, resetDrafts } from '../../lib/drafts'
-import { chooseAutoLock, lockGarden, turnLockOn, unlockGarden } from '../../lib/gardenLockActions'
+import {
+  chooseAutoLock,
+  lockGarden,
+  notKeptOnLock,
+  turnLockOn,
+  unlockGarden,
+} from '../../lib/gardenLockActions'
 import { createInitialState } from '../../lib/progression'
 import { newRecoveryCode } from '../../lib/recoveryCode'
 import { gardenRepository } from '../../repository/gardenRepository'
 import type { AppState } from '../../types'
+import { GoalEditor } from '../GoalEditor'
 import { LockGate } from '../LockGate'
 import { MonthPlanner } from '../MonthPlanner'
+import SightingForm from '../sightings/SightingForm'
 import { SettingsView } from '../SettingsView'
 import { TodayView } from '../TodayView'
+import { LockScreen } from './LockScreen'
 import { LockWatch } from './LockWatch'
 
 vi.mock('../../lib/sealing', async (importOriginal) => {
@@ -266,5 +275,179 @@ describe('3.2 what a lock could not keep, from the forms that are no draft', { t
     const saved = garden()
     rerender(settings({ ...saved, profile: { ...saved.profile!, name: 'Robinn' } }))
     expect(document.querySelector('[data-lock-loses]')).toBeNull()
+  })
+})
+
+describe('3.2 the time limit on what the auto-lock waits for (D-5)', { timeout: 30_000 }, () => {
+  /** A sighting being written, with the watch beside it. */
+  async function sightingOpen() {
+    render(
+      <>
+        <SightingForm sightings={[]} today={TODAY} onSave={() => true} onClose={() => undefined} />
+        <LockWatch />
+      </>,
+    )
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('A few words, if you like'), 'On the buddleia')
+  }
+
+  /** The lock screen, drawn after the lock, and what it says. */
+  async function said(sentence: string) {
+    cleanup()
+    setVisibility('visible')
+    render(<LockScreen />)
+    expect(await screen.findByText(sentence)).toBeInTheDocument()
+  }
+
+  it('locks with a sighting form open, at twice the time chosen, and says the sighting was not saved', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(5)
+    await sightingOpen()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(10 * 60_000 - 1_000))
+    expect(gardenRepository.lockState()).toBe('unlocked')
+    await act(() => vi.advanceTimersByTimeAsync(1_000))
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+    await said('The sighting you were writing was not saved when the garden locked.')
+  })
+
+  it('counts from when the garden went out of sight, not from each look again', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(1)
+    render(
+      <>
+        <form data-auto-lock-waits="" data-lock-loses="the garden image you were framing" />
+        <LockWatch />
+      </>,
+    )
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(2 * 60_000 - 1))
+    expect(gardenRepository.lockState()).toBe('unlocked')
+    await act(() => vi.advanceTimersByTimeAsync(1))
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+    expect(notKeptOnLock()).toEqual(['the garden image you were framing'])
+  })
+
+  it('locks the moment it is seen, if the browser held its timer back past the limit', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(1)
+    await sightingOpen()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    setVisibility('hidden')
+    // Time passes, but no timer runs, as in a frozen background tab.
+    vi.setSystemTime(Date.now() + 3 * 60_000)
+    setVisibility('visible')
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+    expect(notKeptOnLock()).toEqual(['the sighting you were writing'])
+  })
+
+  it('starts again each time the garden goes out of sight', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(1)
+    await sightingOpen()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(90_000))
+    setVisibility('visible')
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(90_000))
+    expect(gardenRepository.lockState()).toBe('unlocked')
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+  })
+
+  it('locks with a file being chosen, and names it where no form names itself', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(1)
+    render(
+      <>
+        <label>
+          Backup file
+          <input type="file" />
+        </label>
+        <LockWatch />
+      </>,
+    )
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    fireEvent.click(screen.getByLabelText('Backup file'))
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(2 * 60_000))
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+    await said('The file you were choosing was not saved when the garden locked.')
+  })
+
+  it('names only the form, with a photo being chosen for a sighting', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(1)
+    await sightingOpen()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    fireEvent.click(screen.getByLabelText('Add a photo, if you like'))
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(2 * 60_000))
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+    expect(notKeptOnLock()).toEqual(['the sighting you were writing'])
+  })
+
+  it('takes a time chosen meanwhile, counted from when the garden went out of sight', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(15)
+    await sightingOpen()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(3 * 60_000))
+    // Storage still answers (fake-indexeddb runs on setImmediate).
+    await act(() => chooseAutoLock(5))
+    await act(() => vi.advanceTimersByTimeAsync(6 * 60_000))
+    expect(gardenRepository.lockState()).toBe('unlocked')
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    await vi.waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+  })
+
+  it('names a goal being changed in an editor whose words are no draft', async () => {
+    await lockedAndOpen()
+    await chooseAutoLock(1)
+    render(
+      <>
+        <GoalEditor
+          goal={garden().goals[0]}
+          today={TODAY}
+          completedBefore={false}
+          completedToday={false}
+          onSave={() => undefined}
+          onArchive={() => undefined}
+          onDelete={() => undefined}
+          onCancel={() => undefined}
+        />
+        <LockWatch />
+      </>,
+    )
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    setVisibility('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(2 * 60_000))
+    vi.useRealTimers()
+    await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
+    await said('The change you were making to a goal was not saved when the garden locked.')
+  })
+
+  it('still says something was lost, where what held it names nothing', async () => {
+    await lockedAndOpen()
+    render(
+      <main>
+        <div data-auto-lock-waits="" />
+        <div data-lock-loses="the sighting you were writing">
+          <div data-auto-lock-waits="" />
+        </div>
+      </main>,
+    )
+    await act(() => lockGarden(false))
+    expect(notKeptOnLock()).toEqual(['the sighting you were writing', 'what you had open'])
   })
 })

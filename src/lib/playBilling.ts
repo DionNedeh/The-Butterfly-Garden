@@ -6,6 +6,10 @@
  * none of this reaches Capacitor in the PWA. Anything the native side sends is
  * checked before it is believed: an unexpected shape reads as "unavailable",
  * never as access.
+ *
+ * This is the part start-up needs: the Pass's state and its changes. Buying
+ * and managing it are in passPurchase.ts, which loads with the pages that do
+ * them.
  */
 import type { PluginListenerHandle } from '@capacitor/core'
 import { attach, inAppPlugin, type Unsubscribe } from './native'
@@ -29,37 +33,21 @@ export type PassState =
 
 export interface PassStatus {
   state: PassState
-  /** Open on the strength of a recent confirmation, Play unreachable now. */
+  /**
+   * Open on the strength of this device's recent confirmation, not Play's
+   * answer just now: Play cannot be reached, or, as the app starts, has not
+   * answered yet.
+   */
   fromCache: boolean
   /** A Pass this device had confirmed has ended, and nobody has been told. */
   lapsed: boolean
+  /**
+   * The one-time content packs this Google account owns, by Play product
+   * id, as the native side last verified them; absent when none. A pack is
+   * kept for good, beside the Pass and apart from it. None is sold in 4.0.
+   */
+  packs?: readonly string[]
 }
-
-export interface PassPricingPhase {
-  formattedPrice: string
-  priceMicros: number
-  currency: string
-  /** ISO 8601 duration, e.g. P1M, P1Y, P7D. */
-  billingPeriod: string
-  cycles: number
-  recurrence: 'infinite' | 'finite' | 'once'
-}
-
-export interface PassOffer {
-  basePlanId: string
-  offerId: string | null
-  offerToken: string
-  phases: PassPricingPhase[]
-}
-
-export type PurchaseOutcome =
-  | 'purchased'
-  | 'pending'
-  | 'cancelled'
-  | 'unavailable'
-  | 'failed'
-  /** Play finished, but the Pass could not be confirmed as active. */
-  | 'unconfirmed'
 
 interface GardenBillingPlugin {
   getStatus(options: { ask: boolean }): Promise<unknown>
@@ -89,7 +77,7 @@ const STATES: readonly PassState[] = [
   'unconfigured',
 ]
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
@@ -98,81 +86,23 @@ export function parseStatus(value: unknown): PassStatus {
   if (!isRecord(value)) return UNAVAILABLE
   const state = STATES.find((known) => known === value.state)
   if (!state) return UNAVAILABLE
+  const packs = Array.isArray(value.packs)
+    ? (value.packs as unknown[]).filter((id): id is string => typeof id === 'string' && id !== '')
+    : []
   return {
     state,
     fromCache: value.fromCache === true,
     lapsed: value.lapsed === true,
+    ...(packs.length > 0 ? { packs } : {}),
   }
 }
-
-function parsePhase(value: unknown): PassPricingPhase | undefined {
-  if (!isRecord(value)) return undefined
-  const {
-    formattedPrice,
-    priceMicros,
-    currency,
-    billingPeriod,
-    cycles,
-    recurrence,
-  } = value
-  if (
-    typeof formattedPrice !== 'string' ||
-    typeof priceMicros !== 'number' ||
-    typeof currency !== 'string' ||
-    typeof billingPeriod !== 'string' ||
-    typeof cycles !== 'number' ||
-    (recurrence !== 'infinite' &&
-      recurrence !== 'finite' &&
-      recurrence !== 'once')
-  )
-    return undefined
-  return {
-    formattedPrice,
-    priceMicros,
-    currency,
-    billingPeriod,
-    cycles,
-    recurrence,
-  }
-}
-
-/** Offers Play sent, dropping any that cannot be shown honestly. */
-export function parseOffers(value: unknown): PassOffer[] {
-  if (!isRecord(value) || !Array.isArray(value.offers)) return []
-  const offers: PassOffer[] = []
-  for (const entry of value.offers as unknown[]) {
-    if (!isRecord(entry)) continue
-    const { basePlanId, offerId, offerToken } = entry
-    if (typeof basePlanId !== 'string' || typeof offerToken !== 'string')
-      continue
-    if (!Array.isArray(entry.phases)) continue
-    const phases = (entry.phases as unknown[]).map(parsePhase)
-    if (phases.length === 0 || phases.some((phase) => !phase)) continue
-    offers.push({
-      basePlanId,
-      offerId: typeof offerId === 'string' ? offerId : null,
-      offerToken,
-      phases: phases as PassPricingPhase[],
-    })
-  }
-  return offers
-}
-
-const OUTCOMES: readonly PurchaseOutcome[] = [
-  'purchased',
-  'pending',
-  'cancelled',
-  'unavailable',
-  'failed',
-  'unconfirmed',
-]
 
 /**
  * The plugin, still inside its wrapper object. Never unwrap it into a return
  * value or a resolved promise: the proxy looks like a thenable (see
  * inAppPlugin), so each caller destructures it where it uses it.
  */
-const billing = () => inAppPlugin<GardenBillingPlugin>('GardenBilling')
+export const billing = () => inAppPlugin<GardenBillingPlugin>('GardenBilling')
 
 /**
  * Whether the Pass is open, from Google Play on this device. With
@@ -188,58 +118,6 @@ export async function getPassStatus(
     return parseStatus(await plugin.getStatus({ ask }))
   } catch {
     return UNAVAILABLE
-  }
-}
-
-/** The Pass's plans with Play's own local prices; empty if Play cannot say. */
-export async function getPassOffers(): Promise<{
-  offers: PassOffer[]
-  reachable: boolean
-}> {
-  if (import.meta.env.VITE_PLATFORM !== 'android')
-    return { offers: [], reachable: false }
-  try {
-    const { plugin } = await billing()
-    const answer = await plugin.getOffers()
-    return {
-      offers: parseOffers(answer),
-      reachable: isRecord(answer) && answer.reachable === true,
-    }
-  } catch {
-    return { offers: [], reachable: false }
-  }
-}
-
-/** Open Google Play's purchase sheet for one offer. */
-export async function subscribeToPass(offerToken: string): Promise<{
-  outcome: PurchaseOutcome
-  status?: PassStatus
-}> {
-  if (import.meta.env.VITE_PLATFORM !== 'android')
-    return { outcome: 'unavailable' }
-  try {
-    const { plugin } = await billing()
-    const answer = await plugin.subscribe({ offerToken })
-    if (!isRecord(answer)) return { outcome: 'failed' }
-    const outcome =
-      OUTCOMES.find((known) => known === answer.outcome) ?? 'failed'
-    return answer.status === undefined
-      ? { outcome }
-      : { outcome, status: parseStatus(answer.status) }
-  } catch {
-    return { outcome: 'failed' }
-  }
-}
-
-/** Google Play's own page for this subscription: change, fix payment, cancel. */
-export async function managePassSubscription(): Promise<boolean> {
-  if (import.meta.env.VITE_PLATFORM !== 'android') return false
-  try {
-    const { plugin } = await billing()
-    await plugin.manage()
-    return true
-  } catch {
-    return false
   }
 }
 

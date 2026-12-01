@@ -17,6 +17,9 @@ All of them are rendered from the Android build by
 `scripts/play-store-assets.mjs` (instructions at the top of that file), so
 they can be regenerated whenever the app changes. The garden in them is a
 demonstration garden; every pixel is the real app.
+The current set predates most of the features since 3.0 and is to be made
+again before 4.0, with a night shot added to the PWA's install screenshots
+(P-5 in [plans/4.0-android-packaging.md](../plans/4.0-android-packaging.md)).
 
 Spec source: https://support.google.com/googleplay/android-developer/answer/9866151
 
@@ -24,11 +27,12 @@ Spec source: https://support.google.com/googleplay/android-developer/answer/9866
 
 **App name** (20 / 30): The Butterfly Garden
 
-**Short description** (76 / 80):
+**Short description** (74 / 80):
 
-> Small acts of self-care grow a private butterfly garden. No account, no ads.
+> Check in, breathe and grow a private butterfly garden. No account, no ads.
 
-**Full description** (well under 4,000):
+**Full description** (2,915 / 4,000, counted as pasted into Play Console:
+each paragraph and each bullet on one line, a blank line between sections):
 
 > The Butterfly Garden is a gentle, private self-care companion. Each small act
 > of care — a mood check-in, a goal kept, a moment of reflection — earns
@@ -42,25 +46,65 @@ Spec source: https://support.google.com/googleplay/android-developer/answer/9866
 >   chrysalises and butterflies
 > • Meet 25 real butterfly species, each with field notes and the plants they need
 > • Care for your companions, dress them up, and choose how they fly
-> • Seven illustrated scenes, a starry night mode, and five soundscapes made
->   on your phone
+> • Seven illustrated scenes, each with its own painting for night, and five
+>   soundscapes made on your phone
+> • Add a daily garden visit to your phone's calendar as a gentle reminder; the
+>   app itself sends no notifications
+>
+> A QUIETER MOMENT
+> • Breathe with a butterfly: slow, guided breathing for one, three or five
+>   minutes, its wings opening as you breathe in
+> • Write a comfort plan for harder days: what helps, who you can reach and
+>   what matters to you, in your own words
+> • A support page points you to helplines if you need someone to talk to now
+>
+> LOOKING BACK
+> • Each Sunday evening, a letter from Marigold, your monarch garden guide,
+>   about your week: no scores, no advice
+> • Your garden's year looks back at the weather of your days, who arrived and
+>   the lines you starred, and ends with a postcard made on your phone
+> • A field book for the real butterflies and plants you notice outdoors, with
+>   a few words and a photo if you like
 >
 > PRIVATE BY DESIGN
-> • No account, no ads, no analytics or tracking in the app
-> • Everything you write stays on your phone and is never uploaded
-> • Works fully offline
-> • Save a backup file wherever you choose, and restore it any time
+> • No account, no ads, no analytics or tracking
+> • Everything you write, and every photo you add, stays on your phone and is
+>   never uploaded
+> • Lock your garden with a passcode, with a recovery code in case you forget it
+> • Save a backup wherever you choose, or a protected backup locked with a
+>   passphrase, and restore it any time
+> • Works offline (the Garden Pass checks in with Google Play now and then)
 >
 > THE GARDEN PASS (OPTIONAL)
 > The Garden Pass is an optional subscription through Google Play that adds
-> seasonal outfits, extra scenes and your own images as garden backdrops.
-> Everything else in the garden is free. The subscription renews automatically
-> until you cancel it in Google Play.
+> four exclusive outfits for your companions (the Royal Monarch Crown, Aurora
+> Veil, Rainbow Trail and Celestial Cape), two extra scenes (Twilight Orchard
+> and Cloud Garden), and up to three of your own images as garden backdrops.
+> Everything else in the garden is free, including breathing and the comfort
+> plan. The app talks to Google Play only for the Garden Pass. The
+> subscription renews automatically until you cancel it in Google Play. If it
+> ends, nothing is deleted: Pass items are put away until you subscribe again.
 >
 > A NOTE ON WELLBEING
 > The Butterfly Garden is a self-care companion, not a medical device. It does
-> not diagnose, treat, cure or prevent any medical condition. If you are
-> struggling, please talk to a healthcare professional.
+> not diagnose, treat, cure or prevent any medical condition, and its
+> breathing exercise and comfort plan are not therapy. If you are struggling,
+> please talk to a healthcare professional.
+
+Each line above is backed by the code as of 29 November 2026; check them again
+whenever a feature changes. The species count is `species` in
+`src/data/content.ts` (its test pins 25); the scenes and their night paintings
+are `gardenBackdrops` in `src/lib/appearance.ts` and `backdropAssets` in
+`src/data/backdropAssets.ts`; the soundscapes are `ambientTracks` in
+`src/data/ambientTracks.ts`, synthesised in `src/lib/soundscapes.ts`; the
+Pass's outfits are the `premium` items in `src/data/shopItems.ts`, and its
+three features are `GARDEN_PASS_FEATURES` in `src/lib/gardenPass.ts` (Pass
+scenes are the `pass` unlocks in `appearance.ts`, image spaces
+`CUSTOM_BACKDROP_SLOTS` in `src/lib/customBackdrops.ts`). The "no
+notifications" line holds while the merged manifest asks for no notification
+permission. "No analytics or tracking" is about the app's own code; the Play
+Billing Library's own reporting is covered by the Data safety answer below,
+which is why the Pass paragraph says when the app talks to Google Play.
 
 The wellbeing note is there because Google's Health apps policy asks health and
 wellness apps to state it in the description:
@@ -197,9 +241,10 @@ Before each release, check every number on the support page
    auto-renewing base plans `monthly` and `yearly`, your prices, and
    optionally a free-trial offer for new subscribers. Play's grace period
    and account hold defaults are fine: during a grace period Play still
-   reports the purchase, so the Pass stays open; during account hold the app
-   asks Play for suspended subscriptions too, closes the Pass and tells the
-   gardener to fix the payment in Google Play.
+   reports the purchase, so the Pass stays open; during account hold, or a
+   pause the gardener chose, the app asks Play for suspended subscriptions
+   too, closes the Pass and says it is on hold or paused, with a button to
+   Play's subscriptions page to resume it or update the payment.
 7. **License testers:** Setup → License testing. Testers buy with test
    payment methods, test subscriptions renew within minutes, and a tester
    can even buy on a sideloaded debug APK from CI as long as the package name
@@ -250,7 +295,8 @@ signed build from Play, and the other way round.
       lapse after the test subscription ends → garden notice, Pass items
       hidden but nothing deleted; resubscribe from Settings → "Manage or
       cancel in Google Play" → back in the app the Pass opens by itself;
-      account hold (Play Billing Lab) → "on hold", never "ended";
+      account hold (Play Billing Lab), and a pause → "on hold or paused",
+      never "ended", and "Open Google Play subscriptions" resumes it;
       reinstall → Pass returns after opening the Garden Pass page; airplane
       mode → Pass stays open (up to seven days)
 - [ ] Without ever opening the Garden Pass, Settings shows "Open the Garden
