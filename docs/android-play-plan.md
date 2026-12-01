@@ -146,7 +146,12 @@ also Android lint, JVM unit tests and a debug build.
    plan, calendar reminders, sightings, the postcard, the lock, protected
    backups and the move file) are tested in the `android-webview` e2e project
    (`e2e/android.spec.ts`), where Capacitor's plugins fall back to their web
-   versions; what only a phone can show is on the device checklist. Left,
+   versions; what only a phone can show is on the device checklist. CI's
+   emulator job also installs the debug APK on an Android 16 emulator, walks
+   through a first visit, the back gesture and a cold start, and fails on a
+   crash, an uncaught error or any network request
+   (`scripts/android-smoke-test.mjs`); its screenshots are in the
+   `butterfly-garden-emulator-screenshots` artifact. Left,
    all the owner's: the upload key in that environment, the Play Console app
    and its licence key (section 7), and running the device checklist in
    `docs/play-store/README.md` on a recent and an older phone, each failure
