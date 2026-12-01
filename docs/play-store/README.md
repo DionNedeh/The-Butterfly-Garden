@@ -212,6 +212,14 @@ Before each release, check every number on the support page
 What could not be exercised in a container or a desktop browser, so needs a
 real phone (ideally one recent and one older, Android 8–10):
 
+To get the app onto the phone, open the newest green run of Actions → Android
+app (on `main`, or on a pull request to test its change) and download the
+`butterfly-garden-debug-apk` artifact. GitHub zips it, so unzip it to
+`app-debug.apk`, copy that to the phone and open it there, allowing installs
+from that app when Android asks. The artifact is kept for two weeks. A debug
+build is signed with a throwaway key, so uninstall it before installing a
+signed build from Play, and the other way round.
+
 - [ ] Launch: cream splash with the icon, then the garden; launcher icon in
       round and squircle masks; themed icon (Android 13+ wallpaper colours)
 - [ ] Screen edges: header clear of the status bar and camera cutout in
