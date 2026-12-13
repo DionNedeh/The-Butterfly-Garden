@@ -476,7 +476,7 @@ export function GuideView({
   const returnLabel = returnTo ? RETURN_LABELS[returnTo] : undefined
   return (
     <div className="view guide-view">
-      <header className="page-header">
+      <header className="page-header illustrated">
         <div>
           <p className="eyebrow">Marigold's field guide</p>
           <h1>How the garden works</h1>

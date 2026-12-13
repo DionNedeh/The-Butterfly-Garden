@@ -103,7 +103,8 @@
 /* ×1, ×3 or ×5 of a supply. */
 .quantity-choice {
   display: flex;
-  gap: 0.4rem;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 0.85rem;
 }
 .quantity-choice button {
@@ -247,4 +248,77 @@
 }
 .jar-stack .secondary-button {
   padding-inline: 0.85rem;
+}
+
+/* The supplies share one illustrated sheet used only by the shop. */
+.supply-art {
+  width: 94px;
+  height: 94px;
+  background: url('../../assets/supplies.svg') left center / 600% 100% no-repeat;
+  filter: drop-shadow(0 6px 4px #291d101f);
+}
+[data-supply="berry-treat"] { background-position-x: 20%; }
+[data-supply="spring-water"] { background-position-x: 40%; }
+[data-supply="bath-dew"] { background-position-x: 60%; }
+[data-supply="nectar-drop"] { background-position-x: 80%; }
+[data-supply="fruit-slice"] { background-position-x: 100%; }
+.shop-view .shop-tabs .active {
+  background: var(--button);
+  color: var(--on-button);
+  border-color: transparent;
+}
+.shop-view .wallet-stack .large {
+  border-radius: 24px;
+}
+.shop-view .item-footer button {
+  min-height: 44px;
+}
+.shop-view .item-footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 620px) {
+  .shop-view .wallet-stack {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .shop-view .shop-heading {
+    margin-bottom: .65rem;
+  }
+  .shop-view .wallet-stack .large {
+    padding-inline: .6rem;
+    min-height: 42px;
+  }
+  .shop-view .shop-tabs button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .shop-view .item-art {
+    min-height: 132px;
+  }
+  .shop-view .item-copy {
+    padding-inline: 12px;
+  }
+  .supply-art {
+    width: 80px;
+    height: 80px;
+  }
+}
+/* Keep all three 44px targets together. When two cards no longer fit,
+   move the supply drawing beside its description and controls. */
+@media (max-width: 385px) {
+  .shop-view .boutique-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-view .boutique-card:has(.supply-art) {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+  }
+  .shop-view .item-art:has(.supply-art)::after {
+    width: 70%;
+    bottom: calc(50% - 46px);
+  }
+  .shop-view .item-footer {
+    flex-direction: row;
+    align-items: center;
+  }
 }

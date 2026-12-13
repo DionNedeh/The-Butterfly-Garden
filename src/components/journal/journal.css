@@ -1,3 +1,52 @@
+.journal-view .field-notes > summary {
+  gap: .7rem;
+}
+.journal-view .field-notes > summary strong {
+  font-weight: 510;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+}
+.journal-view .field-notes > summary::after {
+  content: '';
+  width: .52rem;
+  height: .52rem;
+  flex: none;
+  margin-right: .25rem;
+  border: solid var(--forest);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.journal-view .field-notes[open] > summary::after {
+  transform: rotate(225deg);
+}
+.journal-view .field-notes .count-badge {
+  margin-left: auto;
+}
+.journal-view .streak-card {
+  background-image: linear-gradient(125deg, #e9b9571f, transparent 75%);
+  gap: 1rem;
+}
+.journal-view .streak-count {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--bronze);
+  gap: .1rem .7rem;
+}
+.journal-view .streak-icon {
+  width: 46px;
+  height: 46px;
+}
+@media (max-width: 620px) {
+  .journal-view .streak-count {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    padding: .7rem 1.15rem;
+  }
+  .journal-view .streak-count strong {
+    grid-row: span 2;
+  }
+}
 /* The Journal's newer rules. JournalView imports this file, so it arrives
    with the Journal rather than in the stylesheet every page waits for.
    Colours come from the theme's tokens, which the night theme already

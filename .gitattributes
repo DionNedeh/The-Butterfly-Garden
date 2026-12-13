@@ -2,3 +2,5 @@
 *.ics -text
 # Patches kept for later work are applied with git am; keep them byte for byte.
 docs/final-pr-plan/patches/*.patch -text
+# The browser snapshots include the content hashes of illustrated controls.
+src/assets/*.svg text eol=lf

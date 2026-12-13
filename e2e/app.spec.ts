@@ -204,6 +204,31 @@ async function enterGarden(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: /plant my first seeds/i }).click()
 }
 
+test('the narrowest phone fits setup, all five tabs and every weather choice', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await expect(page.getByRole('button', { name: 'Enter the garden' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await enterGarden(page)
+  const dock = mainNav(page)
+  await expect(dock.getByRole('button')).toHaveCount(5)
+  const bounds = await dock.boundingBox()
+  expect(bounds!.x).toBeGreaterThanOrEqual(0)
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320)
+  await page.getByRole('button', { name: 'Check in' }).click()
+  await expect(page.getByRole('heading', { name: 'What is your inner weather?' })).toBeFocused()
+  const weather = page.locator('.mood-grid')
+  await expect(weather.getByRole('button', { pressed: false })).toHaveCount(6)
+  expect(await weather.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await goTo(page, 'Shop')
+  const sections = page.getByRole('navigation', { name: 'Shop sections' })
+  await expect(sections.getByRole('button', { name: 'Garden Pass' })).toBeVisible()
+  expect(await sections.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const quantities = page.getByRole('group', { name: 'How many Leaf Bundle' })
+  await quantities.scrollIntoViewIfNeeded()
+  await expect(quantities.getByRole('button', { name: '×5' })).toBeInViewport({ ratio: 1 })
+  expect(await quantities.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+})
+
 test('pages live in the address: Back, Forward and a reload all keep their place', async ({
   page,
 }) => {

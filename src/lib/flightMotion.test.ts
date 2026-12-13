@@ -215,6 +215,7 @@ describe('flight motion generation', () => {
     )
     const distinct = new Set(poses.map((pose) => `${pose.x},${pose.y}`))
     expect(distinct.size).toBe(poses.length)
+    expect(new Set(poses.slice(0, 3).map((pose) => pose.y)).size).toBe(3)
   })
 
   it('gives each pattern a genuinely different path', () => {
@@ -289,8 +290,8 @@ function positionAt(generated: FlightTrack, ms: number) {
 }
 
 describe('room for every butterfly', () => {
-  // The garden's own numbers: a 96 px sprite with a 12 px aura, under a title
-  // that keeps the top 130 px clear, in a wide scene.
+  // Leave room for a title inside these test scenes, even though the
+  // garden itself now places its heading outside the sky.
   const GARDEN: FlightMotionInput = {
     creatureId: 'marigold-guide',
     patternId: 'gentle-drift',

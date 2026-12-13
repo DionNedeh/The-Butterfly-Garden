@@ -418,86 +418,14 @@ export function TodayView({
 
   return (
     <div className="view today-view">
-      <header className="page-header">
+      <header className="page-header illustrated">
         <div>
-          <p className="eyebrow">A gentle rhythm</p>
+          <p className="eyebrow"><time dateTime={today}>{formatJournalDate(today)}</time></p>
           <h1>Today</h1>
           <p>Small acts of care are enough. Choose what fits this day.</p>
         </div>
-        <div
-          className="sunlight-meter"
-          aria-label={gentle ? 'Sunlight' : `${sunlight} of ${DAILY_SUNLIGHT_CAP} Sunlight earned`}
-        >
-          <Icon name="sun" size={28} />
-          <div>
-            <strong>{gentle ? 'Rest counts too' : `${sunlight} / ${DAILY_SUNLIGHT_CAP}`}</strong>
-            <span>Sunlight</span>
-          </div>
-        </div>
       </header>
-      <p className="daily-seed-note">
-        <Icon name="seed" size={18} />
-        {sunlight > 0
-          ? `Today’s ${DAILY_SEED_REWARD} bonus seed is safely in your tray.`
-          : `Your first Sunlight today also adds ${DAILY_SEED_REWARD} seed to your tray.`}
-        {onOpenGuide && <GuideLink section="sunlight" topic="Sunlight" onOpen={onOpenGuide} />}
-      </p>
-      {nextPlant !== -1 && onChooseNextPlant && (
-        <div className="next-tend">
-          <label>
-            Your next Sunlight tends
-            <select
-              value={state.plants[nextPlant].id}
-              onChange={(event) => onChooseNextPlant(event.target.value)}
-            >
-              {state.plants.map((plant, index) =>
-                plant.growth < MAX_PLANT_GROWTH ? (
-                  <option key={plant.id} value={plant.id}>
-                    {plantName(plant, index)}
-                  </option>
-                ) : null,
-              )}
-            </select>
-          </label>
-        </div>
-      )}
-
-      {recap && (
-        <section
-          className={`card moonlight-card ${recap.open ? 'open' : 'waiting'}`}
-          aria-labelledby="moonlight-title"
-        >
-          <div>
-            <p className="eyebrow">
-              <Icon name="moon" size={18} />
-              Moonlight
-            </p>
-            <h2 id="moonlight-title">
-              {moonlightCollected
-                ? 'The day is rounded out.'
-                : !recap.open
-                  ? 'Moonlight opens this evening.'
-                  : recap.state === 'grace' && recap.targetDate
-                    ? `Round out ${formatWeekday(recap.targetDate)}`
-                    : 'Round out your day'}
-            </h2>
-            <p>
-              {moonlightCollected
-                ? 'Your recap is kept in the journal.'
-                : !recap.open
-                  ? `From ${recapOpensAt(recapHoursOf(state.profile).opensHour)}, you can look back on the day and collect a Moonlight bonus.`
-                  : 'A few questions, all of them skippable, and a Moonlight bonus for closing the day.'}
-            </p>
-          </div>
-          {recap.open && !moonlightCollected && (
-            <button className="primary-button" onClick={onOpenRecap}>
-              Begin
-            </button>
-          )}
-        </section>
-      )}
-
-      <section className="card" aria-labelledby="mood-title">
+      <section className="card check-in-card" aria-labelledby="mood-title">
         <p className="eyebrow">No right answer</p>
         <h2 id="mood-title" ref={checkInHeading} tabIndex={-1}>
           What is your inner weather?
@@ -515,14 +443,15 @@ export function TodayView({
               <small>{item.weather}</small>
             </button>
           ))}
+          <button
+            className={`mood-button unsure-choice ${mood === 'unsure' ? 'selected' : ''}`}
+            aria-pressed={mood === 'unsure'}
+            onClick={() => setMood('unsure')}
+          >
+            <span className="weather weather-unsure" aria-hidden="true">?</span>
+            <strong>Not sure today</strong>
+          </button>
         </div>
-        <button
-          className={`text-button unsure-choice ${mood === 'unsure' ? 'selected' : ''}`}
-          aria-pressed={mood === 'unsure'}
-          onClick={() => setMood('unsure')}
-        >
-          Not sure today
-        </button>
         {mood !== undefined && (
           <CheckInExtras
             feelings={chosenFeelings}
@@ -592,6 +521,81 @@ export function TodayView({
           </p>
         )}
       </section>
+
+      <div className="day-notes">
+        <div className="card">
+          <div
+            className="sunlight-meter"
+            aria-label={gentle ? 'Sunlight' : `${sunlight} of ${DAILY_SUNLIGHT_CAP} Sunlight earned`}
+          >
+            <Icon name="sun" size={28} />
+            <div>
+              <strong>{gentle ? 'Rest counts too' : `${sunlight} / ${DAILY_SUNLIGHT_CAP}`}</strong>
+              <span>Sunlight</span>
+            </div>
+          </div>
+          <p className="daily-seed-note">
+            <Icon name="seed" size={18} />
+            {sunlight > 0
+              ? `Today’s ${DAILY_SEED_REWARD} bonus seed is safely in your tray.`
+              : `Your first Sunlight today also adds ${DAILY_SEED_REWARD} seed to your tray.`}
+            {onOpenGuide && <GuideLink section="sunlight" topic="Sunlight" onOpen={onOpenGuide} />}
+          </p>
+          {nextPlant !== -1 && onChooseNextPlant && (
+            <div className="next-tend">
+              <label>
+                Your next Sunlight tends
+                <select
+                  value={state.plants[nextPlant].id}
+                  onChange={(event) => onChooseNextPlant(event.target.value)}
+                >
+                  {state.plants.map((plant, index) =>
+                    plant.growth < MAX_PLANT_GROWTH ? (
+                      <option key={plant.id} value={plant.id}>
+                        {plantName(plant, index)}
+                      </option>
+                    ) : null,
+                  )}
+                </select>
+              </label>
+            </div>
+          )}
+        </div>
+        {recap && (
+          <section
+            className={`card moonlight-card ${recap.open ? 'open' : 'waiting'}`}
+            aria-labelledby="moonlight-title"
+          >
+            <div>
+              <p className="eyebrow">
+                <Icon name="moon" size={18} />
+                Moonlight
+              </p>
+              <h2 id="moonlight-title">
+                {moonlightCollected
+                  ? 'The day is rounded out.'
+                  : !recap.open
+                    ? 'Moonlight opens this evening.'
+                    : recap.state === 'grace' && recap.targetDate
+                      ? `Round out ${formatWeekday(recap.targetDate)}`
+                      : 'Round out your day'}
+              </h2>
+              <p>
+                {moonlightCollected
+                  ? 'Your recap is kept in the journal.'
+                  : !recap.open
+                    ? `From ${recapOpensAt(recapHoursOf(state.profile).opensHour)}, you can look back on the day and collect a Moonlight bonus.`
+                    : 'A few questions, all of them skippable, and a Moonlight bonus for closing the day.'}
+              </p>
+            </div>
+            {recap.open && !moonlightCollected && (
+              <button className="primary-button" onClick={onOpenRecap}>
+                Begin
+              </button>
+            )}
+          </section>
+        )}
+      </div>
 
       <section className="card" aria-labelledby="goals-title">
         <div className="section-heading">

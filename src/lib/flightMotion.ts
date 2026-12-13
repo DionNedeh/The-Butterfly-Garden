@@ -601,10 +601,10 @@ function restingPose(
   usableHeight: number,
   facing: 1 | -1,
 ) {
-  const columns = 4
-  const column = densityIndex % columns
-  const row = Math.floor(densityIndex / columns)
-  const x = left + ((column + 0.5) / columns) * usableWidth
-  const y = top + (((row % 3) + 0.5) / 3) * usableHeight
+  // Fill the twelve places out of order so the first few companions
+  // spread across the sky. The usable bounds already include wing room.
+  const slot = laneSlot(densityIndex % 12, 12)
+  const x = left + ((slot % 4) / 3) * usableWidth
+  const y = top + (Math.floor(slot / 4) / 2) * usableHeight
   return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)), facing }
 }

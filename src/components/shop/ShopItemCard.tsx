@@ -44,7 +44,7 @@ export function ShopItemCard({
     <article className={`boutique-card ${item.premium ? 'pass-piece' : ''}`}>
       <div className="item-art">
         {supply ? (
-          <Icon name={item.icon} size={48} />
+          <span className="supply-art" data-supply={item.id} aria-hidden="true" />
         ) : (
           <CreatureSprite
             speciesId="monarch"

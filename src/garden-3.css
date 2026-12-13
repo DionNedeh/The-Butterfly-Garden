@@ -1,76 +1,172 @@
-/* 3.0: the same botanical garden, with quieter surfaces and room to breathe. */
+/* The garden shares a warm paper and a night palette across views. */
 :root {
-  --surface: #fffdf7;
-  --surface-soft: #f1f2e8;
-  --edge: #d9dfd0;
-  --accent-soft: #e6eddd;
-  --text-soft: #58675b;
+  --surface: #fffef9;
+  --surface-soft: #f0f2e7;
+  --edge: #dfe3d5;
+  --accent-soft: #e2eddf;
+  --text-soft: #4f6158;
+  --bronze: #805b22;
+  --button: #21543f;
+  --on-button: #fffef5;
 }
 .theme-night {
-  --surface: #122d36;
-  --surface-soft: #193740;
-  --edge: #34505a;
-  --accent-soft: #24473f;
-  --text-soft: #bed0c9;
+  --surface: #112937;
+  --surface-soft: #193544;
+  --edge: #324e5a;
+  --accent-soft: #21473f;
+  --text-soft: #c0d4cc;
+  --bronze: #e8c481;
+  --button: #a4d9b9;
+  --on-button: #102d24;
 }
 .app-shell {
   background: var(--cream);
 }
-.app-shell::before {
-  opacity: 0.38;
-}
-.app-header {
-  min-height: 84px;
+.app-shell .app-header {
+  min-height: 76px;
+  padding-inline: clamp(1rem, 2.5vw, 3rem);
+  background: var(--surface);
   border-bottom: 1px solid var(--edge);
-  box-shadow: 0 3px 20px #14332406;
+  box-shadow: 0 4px 20px #14332408;
 }
 .app-header nav {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  gap: 0.1rem;
+  gap: .12rem;
+  padding: 0;
 }
 .app-header nav button {
-  padding: 0.65rem 0.75rem;
-  border-radius: 14px;
-  font-size: 0.82rem;
+  min-height: 44px;
+  padding: .55rem clamp(.5rem, .8vw, 1rem);
+  border-radius: 2rem;
+  font-size: .88rem;
 }
-.app-header nav button.active {
-  background: var(--accent-soft);
-  box-shadow: none;
+.app-header nav button:hover {
+  background: var(--surface-soft);
+}
+.app-shell .app-header nav button.active {
+  background: var(--button);
+  color: var(--on-button);
+}
+.brand {
+  min-height: 44px;
+  padding: 0;
 }
 .brand img {
-  width: 42px;
-  height: 42px;
-  box-shadow: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
 }
 .brand strong {
-  letter-spacing: -0.03em;
-  font-size: 1.1rem;
+  color: var(--forest-dark);
+  letter-spacing: -.03em;
+  font-size: 1.12rem;
+  font-weight: 540;
+}
+.header-actions :is(.header-sunlight, .nectar-wallet, .stardust-wallet) {
+  min-height: 36px;
+  padding: .4rem .65rem;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+}
+.header-actions strong {
+  font-size: inherit;
+}
+.header-actions .theme-toggle {
+  width: 44px;
+  height: 44px;
+}
+.header-sunlight svg circle,
+.stardust-wallet svg path,
+.nectar-wallet svg path:first-child {
+  fill: currentColor;
+  fill-opacity: .22;
+}
+@media (min-width: 1181px) and (max-width: 1399px) {
+  .app-shell .app-header {
+    gap: .45rem;
+    padding-inline: 1.25rem;
+  }
+  .app-header nav button {
+    font-size: .81rem;
+    padding-inline: .52rem;
+  }
+  .brand strong {
+    font-size: 1rem;
+  }
 }
 main#main-content {
   max-width: 1320px;
   margin: auto;
-  padding: 2.5rem 2rem 5rem;
+  padding: 1.85rem 2rem 5rem;
 }
 .view {
   animation: none;
 }
+/* On each everyday page a different miniature from the gallery meets
+   the margin. The paper behind the words stays opaque in both themes. */
+.today-view { --painting: url('./assets/thumb-cloud-garden.webp'); }
+.journal-view { --painting: url('./assets/thumb-rain-kissed-pond.webp'); }
+.care-view { --painting: url('./assets/thumb-woodland-brook.webp'); }
+.shop-view { --painting: url('./assets/thumb-secret-conservatory.webp'); }
+.guide-view { --painting: url('./assets/thumb-cottage-bloom.webp'); }
+.settings-view { --painting: url('./assets/thumb-sunlit-meadow.webp'); }
+.flight-patterns-view { --painting: url('./assets/thumb-cloud-garden.webp'); }
+.theme-night :is(.today-view, .flight-patterns-view) { --painting: url('./assets/thumb-cloud-garden-night.webp'); }
+.theme-night .journal-view { --painting: url('./assets/thumb-rain-kissed-pond-night.webp'); }
+.theme-night .care-view { --painting: url('./assets/thumb-woodland-brook-night.webp'); }
+.theme-night .shop-view { --painting: url('./assets/thumb-secret-conservatory-night.webp'); }
+.theme-night .guide-view { --painting: url('./assets/thumb-cottage-bloom-night.webp'); }
+.theme-night .settings-view { --painting: url('./assets/thumb-sunlit-meadow-night.webp'); }
+
+.page-header.illustrated > div:first-child {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  max-width: none;
+  width: 100%;
+  padding: 1.6rem 32% 1.6rem 1.8rem;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.page-header.illustrated > div:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(52%, 30rem);
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--painting, none) right center / cover;
+  mask-image: linear-gradient(90deg, transparent, #0002 42%, #000 85%);
+  pointer-events: none;
+}
 .page-header {
-  margin-bottom: 2rem;
-  gap: 2rem;
+  margin: 0 0 1.5rem;
+  gap: 1.2rem;
+  align-items: center;
 }
 .page-header h1 {
-  font-size: clamp(2.3rem, 4vw, 3.5rem);
-  font-weight: 520;
-  line-height: 1.14;
-  padding-bottom: 0.1em;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 480;
+  line-height: 1.1;
+  letter-spacing: -.04em;
 }
 .page-header p:not(.eyebrow) {
-  max-width: 660px;
+  max-width: 58ch;
   color: var(--text-soft);
-  font-size: 1rem;
-  line-height: 1.7;
+  line-height: 1.55;
+}
+.app-shell .eyebrow {
+  color: var(--bronze);
+}
+.page-header .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 2rem;
+  height: 1px;
+  margin-right: .65rem;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: .7;
 }
 .eyebrow {
   font-size: 0.68rem;
@@ -85,43 +181,36 @@ h2 {
 h3 {
   letter-spacing: -0.025em;
 }
+.app-shell .card {
+  background-color: var(--surface);
+}
 .card {
   background: var(--surface);
   border: 1px solid var(--edge);
-  box-shadow: 0 6px 25px #203c2910;
+  box-shadow: 0 3px 5px #233c2904, 0 9px 24px -14px #203c2921;
   border-radius: 22px;
-}
-.card:hover {
-  transform: none;
-  box-shadow: 0 6px 25px #203c2910;
-}
-.card::before {
-  opacity: 0.4;
 }
 .primary-button,
 .secondary-button {
-  min-height: 44px;
-  border-radius: 12px;
-  font-size: 0.87rem;
-  box-shadow: none;
-  font-weight: 750;
+  min-height: 46px;
+  border-radius: 1.65rem;
+  font-size: .92rem;
+  font-weight: 800;
+  gap: .5rem;
 }
 .primary-button {
-  background: var(--forest);
-  color: #fffdf5;
+  background: var(--button);
+  color: var(--on-button);
+  box-shadow: inset 0 1px #ffffff30, 0 4px 10px -4px #15453055;
 }
 .primary-button:hover:not(:disabled) {
   background: var(--forest-dark);
-  box-shadow: 0 4px 12px #203c2920;
   transform: translateY(-1px);
 }
 .secondary-button {
   background: var(--surface);
   border: 1px solid var(--edge);
-  color: var(--ink);
-}
-.primary-button::before {
-  display: none;
+  color: var(--forest-dark);
 }
 button:disabled {
   cursor: not-allowed;
@@ -153,13 +242,6 @@ select:focus,
 textarea:focus {
   border-color: var(--sage);
 }
-.theme-night .primary-button {
-  background: #92bca0;
-  color: #112d25;
-}
-.theme-night .primary-button:hover:not(:disabled) {
-  background: #add0b7;
-}
 .subtle-copy {
   color: var(--text-soft);
   font-size: 0.85rem;
@@ -172,93 +254,147 @@ textarea:focus {
   white-space: nowrap;
 }
 
-/* A framed living illustration, never a competing page background. */
-.garden-hero {
-  border-radius: 26px;
-  min-height: 510px;
-  background-size: cover;
-  background-position: center;
-  border: 1px solid #c0c8ac;
-  box-shadow: 0 14px 35px #203c2920;
-  isolation: isolate;
-  /* Room for the row of plants (App.css .garden-plants), which is placed
-     over the foot of the scene: a long garden name, or larger text, grows
-     the scene instead of running under the plants. The plants and the
-     flight space are positioned against the padding box, so they do not
-     move; at the usual size the heading never reaches this far. */
-  padding-bottom: 180px;
-}
-@media (max-width: 620px) {
-  .garden-hero {
-    padding-bottom: 150px;
-  }
-}
-.garden-hero::before {
-  background: linear-gradient(
-    180deg,
-    rgba(248, 245, 225, 0.9),
-    rgba(249, 246, 230, 0.35) 32%,
-    transparent 58%,
-    rgba(24, 47, 29, 0.16)
-  );
-  z-index: 1;
-}
+/* Keep all writing clear of the flight paths, including on personal photos. */
 .garden-heading {
   position: relative;
-  z-index: 6;
-  padding: 1.5rem;
+  text-align: center;
+  padding: .25rem 0 1.25rem;
+  overflow-wrap: anywhere;
+}
+.garden-heading::before,
+.garden-heading::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(16%, 9rem);
   pointer-events: none;
-  max-width: 650px;
+  mask: url('./assets/sprig.svg?no-inline') bottom left / contain no-repeat;
+  background: var(--bronze);
+  opacity: .3;
+  z-index: -1;
+}
+.garden-heading::after {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
+}
+.garden-heading .eyebrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+}
+.garden-heading .eyebrow::before,
+.garden-heading .eyebrow::after {
+  content: '';
+  width: min(3rem, 8vw);
+  height: 1px;
+  background: var(--bronze);
+  opacity: .48;
 }
 .garden-heading h1 {
-  font-size: clamp(2.5rem, 4.7vw, 4rem);
-  font-weight: 520;
-  color: #244a36;
+  font-size: clamp(2.15rem, 5vw, 3.8rem);
+  letter-spacing: -.045em;
   line-height: 1.1;
-  padding-bottom: 0.08em;
-  text-shadow: 0 1px 12px #fffcdf;
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-.garden-heading .eyebrow,
-.garden-observation {
-  color: #304c38;
+  font-weight: 480;
+  margin-bottom: .45rem;
 }
 .garden-observation {
-  max-width: 480px;
-  font-size: 0.94rem;
-  line-height: 1.6;
+  font: italic 410 1.04rem/1.5 var(--font-display);
+  margin: 0 auto;
+  max-width: 70ch;
+  text-wrap: balance;
+  color: var(--text-soft);
 }
-.theme-night .garden-heading h1 {
-  color: #f2efd9;
-  text-shadow: 0 2px 10px #142d30;
+.garden-hero {
+  isolation: isolate;
+  min-height: clamp(350px, 46svh, 520px);
+  background-position: center 55%;
+  background-size: cover;
+  border-radius: 26px 26px 0 0;
 }
-.theme-night .garden-heading .eyebrow,
-.theme-night .garden-observation {
-  color: #e1e8d5;
+.garden-hero::before {
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 72%, #13321c40);
+  box-shadow: inset 0 0 0 1px #47360f30;
+  border-radius: inherit;
+}
+.garden-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1rem;
+  border: 1px solid var(--edge);
+  border-top: none;
+  border-radius: 0 0 26px 26px;
+  background: var(--surface);
+  padding: 1rem 1.4rem;
+  box-shadow: 0 12px 30px -18px #16331540;
+}
+.garden-stats > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 .65rem;
+  align-items: center;
+}
+.garden-stats svg {
+  grid-row: span 2;
+  color: var(--forest);
+  background: var(--accent-soft);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+}
+.garden-stats strong {
+  font: 540 1.35rem var(--font-display);
+}
+.garden-stats span {
+  font-size: .86rem;
+  color: var(--text-soft);
+}
+.garden-stats button {
+  padding-inline: 1.8rem;
 }
 .garden-quick-links {
   display: flex;
-  justify-content: space-between;
   gap: 1rem;
-  margin: 0.65rem 0 1.4rem;
+  margin-block: 1rem;
 }
 .garden-quick-links button {
-  font-size: 0.85rem;
-}
-.garden-stats {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  min-height: 66px;
+  padding: .6rem;
+  background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 18px;
-  background: var(--surface);
-  padding: 1.1rem 1.4rem;
-  margin-top: 0;
-  box-shadow: none;
+  font-size: .96rem;
+  font-weight: 770;
+  color: var(--forest-dark);
+}
+.garden-quick-links button:hover {
+  border-color: var(--forest);
+}
+.garden-quick-links svg {
+  color: var(--bronze);
+}
+.garden-quick-links button:nth-child(2) svg {
+  color: var(--coral);
+}
+.garden-quick-links button:last-child svg {
+  color: var(--forest);
 }
 .garden-plants {
   z-index: 7;
 }
 .garden-flight-space {
   z-index: 5;
+  /* Reserve the flower bed below the flight paths. */
+  bottom: min(75px, 24%);
 }
 .flight-traveller {
   position: absolute;
@@ -361,8 +497,7 @@ textarea:focus {
 }
 .shop-tabs {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--edge);
   background: transparent;
   border-radius: 0;
@@ -885,14 +1020,55 @@ textarea:focus {
   .app-header nav {
     display: none;
   }
-  .bottom-nav {
-    display: flex;
+  main#main-content {
+    padding: 1.4rem 1.25rem calc(7rem + env(safe-area-inset-bottom));
+  }
+  .app-shell .bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding: .4rem .4rem max(.45rem, env(safe-area-inset-bottom));
+    background: var(--surface);
+    box-shadow: 0 -6px 24px -10px #1c38273b;
+    border-top: 1px solid var(--edge);
+  }
+  .bottom-nav button {
+    display: grid;
+    position: relative;
+    min-width: 0;
+    min-height: 54px;
+    place-items: center;
+    align-content: center;
+    gap: .2rem;
+    background: transparent;
+    color: var(--muted);
+    padding: .2rem;
+    font-size: min(.76rem, 2.05vw);
+    font-weight: 760;
+  }
+  .bottom-nav button.active,
+  .theme-night .bottom-nav button.active {
+    background: transparent;
+    color: var(--forest-dark);
+  }
+  .bottom-nav button svg {
+    box-sizing: content-box;
+    width: 22px;
+    height: 22px;
+    padding: 4px min(1rem, 4vw);
+    border-radius: 2rem;
+  }
+  .bottom-nav button.active svg {
+    color: var(--on-button);
+    background: var(--button);
+  }
+  .bottom-nav button:focus-visible {
+    outline-offset: -2px;
   }
 }
 @media (max-width: 900px) {
-  main#main-content {
-    padding: 1.6rem 1.25rem 8rem;
-  }
   .boutique-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -902,85 +1078,110 @@ textarea:focus {
   .pass-hero {
     padding: 1.7rem;
   }
-  .bottom-nav {
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    border-radius: 18px 18px 0 0;
-    background: var(--surface);
-    padding: 0.5rem 0.4rem max(0.55rem, env(safe-area-inset-bottom));
-    border: 1px solid var(--edge);
-    gap: 0;
-    justify-content: space-around;
-    overflow-x: auto;
-  }
-  .bottom-nav button {
-    padding: 0.45rem 0.35rem;
-    border-radius: 11px;
-    font-size: 0.6rem;
-    gap: 0.25rem;
-  }
-  .bottom-nav button.active {
-    background: var(--accent-soft);
-    color: var(--ink);
-    box-shadow: none;
-  }
-  .bottom-nav button svg {
-    width: 20px;
-    height: 20px;
-  }
 }
-@media (max-width: 600px) {
-  .app-header {
-    min-height: 68px;
-    padding: 0.6rem 1rem;
-    gap: 0.5rem;
+@media (max-width: 620px) {
+  .app-shell .app-header {
+    min-height: 64px;
+    padding: .55rem .8rem;
+    gap: .4rem;
+  }
+  .brand > span {
+    display: none;
   }
   .header-actions {
-    gap: 0.35rem;
+    gap: .32rem;
   }
-  .header-actions button {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
+  .header-actions :is(.header-sunlight, .nectar-wallet, .stardust-wallet) {
+    padding-inline: .46rem;
+    gap: .24rem;
+    font-size: .81rem;
+  }
+  .page-header.illustrated > div:first-child {
+    flex: none;
+    padding: 1.1rem;
+  }
+  .page-header.illustrated > div:first-child::after {
+    width: 52%;
+    mask-image: radial-gradient(ellipse 94% 7rem at top right, #000 8%, #0003 64%, transparent);
+  }
+  .page-header.illustrated .eyebrow {
+    max-width: 82%;
+  }
+  .page-header.illustrated h1 {
+    text-wrap: balance;
+    text-shadow: 0 0 9px var(--surface), 0 1px 4px var(--surface);
+  }
+  .page-header h1 {
+    font-size: 2.05rem;
   }
   .page-header {
     gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .page-header h1 {
-    font-size: 2.4rem;
+    align-items: start;
+    margin-bottom: 1.15rem;
   }
   .page-header p:not(.eyebrow) {
-    font-size: 0.9rem;
+    font-size: .91rem;
   }
   main#main-content {
-    padding: 1.25rem 0.95rem 9rem;
+    padding: 1.2rem .9rem calc(6rem + env(safe-area-inset-bottom));
   }
   .garden-hero {
-    min-height: 460px;
-    border-radius: 20px;
+    min-height: clamp(240px, 39svh, 400px);
+    border-radius: 20px 20px 0 0;
+    background-position-x: 60%;
+  }
+  .garden-heading::before,
+  .garden-heading::after {
+    opacity: .15;
+    width: 12%;
   }
   .garden-heading {
-    padding: 1rem;
+    padding: 0 0 1rem;
   }
   .garden-heading h1 {
-    font-size: 2.7rem;
+    font-size: clamp(2rem, 9.7vw, 3rem);
   }
   .garden-observation {
-    font-size: 0.85rem;
+    font-size: .91rem;
   }
   .garden-quick-links {
-    gap: 0.3rem;
+    gap: .5rem;
   }
   .garden-quick-links button {
-    font-size: 0.71rem;
-    text-align: left;
+    flex-direction: column;
+    font-size: min(.83rem, 3.5vw);
+    gap: .4rem;
+    min-height: 76px;
+    padding-inline: .1rem;
   }
   .garden-stats {
-    padding: 0.8rem;
-    gap: 0.5rem;
+    padding: .85rem .75rem;
+    border-radius: 0 0 20px 20px;
+    gap: .5rem;
+    justify-content: space-between;
+  }
+  .garden-stats > div {
+    gap: 0 .3rem;
+    grid-template-columns: auto auto;
+  }
+  .garden-stats strong {
+    font-size: 1.1rem;
+  }
+  .garden-stats span {
+    font-size: .73rem;
+    grid-column: 1 / -1;
+  }
+  .garden-stats svg {
+    grid-row: 1;
+    justify-self: end;
+    background: transparent;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+  }
+  .garden-stats button {
+    font-size: .87rem;
+    padding-inline: .95rem;
   }
   .shop-heading {
     flex-direction: column;
@@ -995,12 +1196,19 @@ textarea:focus {
     padding: 0.5rem 0.8rem;
   }
   .shop-tabs {
-    gap: 0.2rem;
-    margin-bottom: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .3rem;
+    margin-bottom: 1.25rem;
   }
   .shop-tabs button {
-    padding: 0.6rem 0.9rem;
-    font-size: 0.8rem;
+    padding: .4rem .1rem;
+    line-height: 1.2;
+    justify-content: center;
+    font-size: .82rem;
+    background: var(--surface);
+    border-color: var(--edge);
+    white-space: normal;
   }
   .shop-filters {
     padding: 0.8rem;
@@ -1107,27 +1315,49 @@ textarea:focus {
   }
 }
 
-.app-shell .app-header nav button.active {
-  color: var(--ink);
-}
-.app-shell .eyebrow {
-  color: var(--text-soft);
-}
-.app-shell .garden-heading .eyebrow {
-  color: #304c38;
-}
-.theme-night .garden-heading .eyebrow {
-  color: #e1e8d5;
-}
-@media (max-width: 900px) {
-  .bottom-nav {
-    transform: none;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+@media (max-width: 374px) {
+  .app-shell .app-header {
+    padding-inline: .5rem;
+    gap: .3rem;
   }
-  .bottom-nav button {
-    min-width: 0;
-    min-height: 44px;
+  .brand img {
+    width: 40px;
+    height: 40px;
+  }
+  .app-header .header-actions {
+    gap: .15rem;
+  }
+  .header-actions :is(.header-sunlight, .nectar-wallet, .stardust-wallet) {
+    padding-inline: .34rem;
+    font-size: .76rem;
+    gap: .13rem;
+  }
+  .garden-heading .eyebrow {
+    gap: .35rem;
+    font-size: .62rem;
+  }
+  .garden-stats {
+    padding: .7rem .55rem;
+    gap: .25rem;
+  }
+  .garden-stats button {
+    font-size: .8rem;
+    padding-inline: .75rem;
+    white-space: nowrap;
+  }
+  .garden-stats span {
+    font-size: .68rem;
+  }
+}
+@media (max-width: 620px) {
+  :root[data-text-size] .garden-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+  }
+  :root[data-text-size] .garden-stats button {
+    grid-column: span 2;
+    width: 100%;
   }
 }
 
@@ -1136,23 +1366,11 @@ textarea:focus {
    counts too, since two rows of tabs would fill a short screen. Wider screens
    keep a tab for every page and no More. android.css does the same at every
    width, because the app is a phone. */
-.bottom-nav button {
-  position: relative;
-}
 .bottom-nav .more-tab {
   display: none;
 }
 @media (max-width: 620px), (max-height: 520px) and (max-width: 1180px) {
-  /* A grid, not the tablet's row of content-sized tabs: on a large phone on
-     its side the five share the width, each well over 44px. Fixed at the
-     foot at any width this applies to, as it is below 1080px. */
-  .bottom-nav {
-    display: grid;
-    position: fixed;
-    z-index: 30;
-    right: 0.7rem;
-    bottom: 0.7rem;
-    left: 0.7rem;
+  .app-shell .bottom-nav {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .bottom-nav .in-more {
@@ -1165,7 +1383,7 @@ textarea:focus {
      outgrow its tab, so the tabs give up most of their side padding, and on
      the narrowest phones the label stops growing before it would overflow. */
   .bottom-nav button {
-    font-size: min(0.7rem, 3.6vw);
+    font-size: min(.78rem, 3.6vw);
     padding-inline: 0.15rem;
   }
   /* Just above the one-row dock rather than the two-row one. */

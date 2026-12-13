@@ -3,6 +3,7 @@ import type { GoalSuggestion } from '../data/goalSuggestions'
 import type { StarterGoal } from '../hooks/useGardenState'
 import { ARRIVAL_HASH } from '../lib/hosting'
 import { Butterfly } from './Butterfly'
+import { Icon } from './Icons'
 import { readBackupFile, sealedKind } from '../lib/backupFile'
 import { balancedSuggestions } from '../lib/goalSuggestions'
 import { isAndroidApp } from '../lib/platform'
@@ -10,6 +11,7 @@ import { STARTER_COMPANION_NAME } from '../lib/progression'
 import { ProtectedRestore } from './backup/ProtectedRestore'
 import { ArriveRestore } from './move/ArriveRestore'
 import './goals/goals.css'
+import './onboarding.css'
 
 /** The most starter goals a new garden begins with: a few, never a list. */
 export const MAX_STARTER_GOALS = 3
@@ -57,9 +59,12 @@ export function Onboarding({
   const startersFull = starters.length >= MAX_STARTER_GOALS
   // Each step replaces the one before, button and all, so focus is taken to
   // the new step's heading rather than left to fall to the page.
+  const hasStarted = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (step > 0) heading.current?.focus()
+    // The first visit has no focus to restore. Back can also return here.
+    if (step > 0 || hasStarted.current) heading.current?.focus()
+    hasStarted.current = step > 0
   }, [step])
   const toggleStarter = (idea: GoalSuggestion) =>
     setStarters((chosen) =>
@@ -100,23 +105,36 @@ export function Onboarding({
   }
 
   return (
-    <main className="onboarding-shell">
+    <main className="onboarding-shell" data-step={step}>
+      <div className="onboarding-art">
+        <Butterfly
+          speciesId="monarch"
+          label="Marigold, a monarch butterfly"
+          className="marigold"
+          size={180}
+        />
+      </div>
       <section
         className={`onboarding-card ${step === 3 ? 'lesson-card' : ''}`}
         aria-labelledby="welcome-title"
       >
-        <div className="onboarding-art">
-          <Butterfly
-            speciesId="monarch"
-            label="Marigold, a monarch butterfly"
-            className="marigold"
-          />
-        </div>
+        {step > 0 && (
+          <div className="welcome-steps">
+            <button type="button" className="text-button" onClick={() => setStep(step - 1)}>
+              <Arrow /> Back
+            </button>
+            <span aria-label={`Step ${step} of 3`} role="img">
+              {[1, 2, 3].map((n) => <i key={n} className={n === step ? 'here' : ''} />)}
+            </span>
+          </div>
+        )}
         {step === 0 ? (
           <>
             <p className="eyebrow">A quiet place to begin</p>
-            <h1 id="welcome-title">Welcome to your butterfly garden</h1>
-            <p>
+            <h1 id="welcome-title" ref={heading} tabIndex={-1}>
+              Welcome to your <em>butterfly garden</em>
+            </h1>
+            <p className="welcome-letter">
               I am Marigold. As you care for yourself, we will grow a living
               sanctuary together. Nothing here wilts when you need time away.
             </p>
@@ -128,70 +146,72 @@ export function Onboarding({
               </p>
             )}
             <button className="primary-button" onClick={() => setStep(1)}>
-              Enter the garden
+              Enter the garden <Arrow />
             </button>
-            {onRestore &&
-              (restoreOpen ? (
-                <div className="onboarding-restore">
-                  <p>
-                    {arriving
-                      ? 'Welcome to the garden’s new home. Choose the backup you just saved, and everything you have grown comes with you.'
-                      : 'Bring a garden here from a backup file, from another device or another browser.'}
-                  </p>
-                  <label className="secondary-button file-button">
-                    Choose a backup
-                    <input
-                      ref={restoreInput}
-                      type="file"
-                      accept="application/json,.json,text/plain,application/octet-stream"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0]
-                        event.target.value = ''
-                        if (file) void restore(file)
-                      }}
-                    />
-                  </label>
-                  {restoreNote && (
-                    <p className="settings-note error" role="status">
-                      {restoreNote}
+            <div className="welcome-return">
+              {onRestore &&
+                (restoreOpen ? (
+                  <div className="onboarding-restore">
+                    <p>
+                      {arriving
+                        ? 'Welcome to the garden’s new home. Choose the backup you just saved, and everything you have grown comes with you.'
+                        : 'Bring a garden here from a backup file, from another device or another browser.'}
                     </p>
-                  )}
-                  {sealedChoice !== undefined && (
-                    <ProtectedRestore
-                      text={sealedChoice}
-                      next="arrive"
-                      returnFocus={() => restoreInput.current}
-                      onOpened={(plain) => {
-                        setSealedChoice(undefined)
-                        void restoreText(plain)
-                      }}
-                      onClose={(message) => {
-                        setSealedChoice(undefined)
-                        setRestoreNote(message)
-                      }}
-                    />
-                  )}
-                </div>
-              ) : (
+                    <label className="secondary-button file-button">
+                      Choose a backup
+                      <input
+                        ref={restoreInput}
+                        type="file"
+                        accept="application/json,.json,text/plain,application/octet-stream"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0]
+                          event.target.value = ''
+                          if (file) void restore(file)
+                        }}
+                      />
+                    </label>
+                    {restoreNote && (
+                      <p className="settings-note error" role="status">
+                        {restoreNote}
+                      </p>
+                    )}
+                    {sealedChoice !== undefined && (
+                      <ProtectedRestore
+                        text={sealedChoice}
+                        next="arrive"
+                        returnFocus={() => restoreInput.current}
+                        onOpened={(plain) => {
+                          setSealedChoice(undefined)
+                          void restoreText(plain)
+                        }}
+                        onClose={(message) => {
+                          setSealedChoice(undefined)
+                          setRestoreNote(message)
+                        }}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    className="text-button"
+                    onClick={() => setRestoreOpen(true)}
+                  >
+                    <Icon name="journal" size={18} /> I have a backup
+                  </button>
+                ))}
+              {onRestore && (
                 <button
-                  className="text-button"
-                  onClick={() => setRestoreOpen(true)}
+                  ref={arriveButton}
+                  className="text-button arrive-button"
+                  onClick={() => {
+                    setRestoreNote(undefined)
+                    setArrivingFrom(true)
+                  }}
                 >
-                  I have a backup
+                  <Icon name="flight" size={18} /> Arrive from another device
                 </button>
-              ))}
-            {onRestore && (
-              <button
-                ref={arriveButton}
-                className="text-button arrive-button"
-                onClick={() => {
-                  setRestoreNote(undefined)
-                  setArrivingFrom(true)
-                }}
-              >
-                Arrive from another device
-              </button>
-            )}
+              )}
+            </div>
             {arrivingFrom && (
               <ArriveRestore
                 returnFocus={() => arriveButton.current}
@@ -241,7 +261,7 @@ export function Onboarding({
               />
             </label>
             <button className="primary-button" type="submit">
-              Meet your garden guide
+              Meet your garden guide <Arrow />
             </button>
           </form>
         ) : step === 2 ? (
@@ -327,6 +347,7 @@ export function Onboarding({
                   speciesId="monarch"
                   label="A newly emerged monarch"
                   className="lesson-butterfly"
+                  size={66}
                 />
                 <div>
                   <h2>Companions for life</h2>
@@ -370,11 +391,19 @@ export function Onboarding({
                 )
               }
             >
-              Plant my first seeds
+              <Icon name="seed" size={20} /> Plant my first seeds
             </button>
           </div>
         )}
       </section>
     </main>
+  )
+}
+
+function Arrow() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 12h17m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

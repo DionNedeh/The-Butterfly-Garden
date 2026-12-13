@@ -525,12 +525,15 @@ export const FlowerSprite = memo(function FlowerSprite({
   size = 90,
   className = '',
   swayDelay = 0,
+  still = false,
 }: {
   plantId: string
   growth: number
   size?: number
   className?: string
   swayDelay?: number
+  /** A pressed specimen beside a plant name, outside the living scene. */
+  still?: boolean
 }) {
   const visual = visuals[plantId] ?? fallbackVisual(plantId)
   // Scoped to this sprite: a shared literal id repeats across every flower in
@@ -561,7 +564,7 @@ export const FlowerSprite = memo(function FlowerSprite({
 
       {/* The plant sways on a layer of its own, pivoting on the ground line
           (y=130), so the motion stays on the compositor (see SpriteFrame). */}
-      <SpriteLayer viewBox={VIEW_BOX} className="plant-sway">
+      <SpriteLayer viewBox={VIEW_BOX} className={still ? '' : 'plant-sway'}>
         <defs>
           <pattern id={dotsId} width="2.4" height="2.4" patternUnits="userSpaceOnUse">
             <circle cx="1.2" cy="1.2" r="0.5" fill="#8a5b16" />

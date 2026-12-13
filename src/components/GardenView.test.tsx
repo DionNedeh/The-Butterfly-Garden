@@ -407,6 +407,17 @@ describe('the companions card', () => {
 })
 
 describe('saying why', () => {
+  it('moves focus into the seed tray and back when it closes', async () => {
+    const user = userEvent.setup()
+    renderGarden()
+    const open = screen.getByRole('button', { name: 'Plant a seed' })
+    await user.click(open)
+    const tray = await screen.findByRole('region', { name: 'Seed tray' })
+    expect(tray).toHaveFocus()
+    await user.click(within(tray).getByRole('button', { name: 'Close' }))
+    expect(open).toHaveFocus()
+  })
+
   it('says why a seed cannot be planted when the tray is empty', () => {
     renderGarden({ seeds: 0 })
     const button = screen.getByRole('button', { name: 'Plant a seed' })

@@ -138,7 +138,7 @@ export function CareView({
   if (!selected) {
     return (
       <div className="view care-view">
-        <header className="page-header">
+        <header className="page-header illustrated">
           <div>
             <p className="eyebrow">Companion care</p>
             <h1>The nursery is quiet</h1>
@@ -164,7 +164,7 @@ export function CareView({
 
   return (
     <div className="view care-view">
-      <header className="page-header">
+      <header className="page-header illustrated">
         <div>
           <p className="eyebrow">Companion care</p>
           <h1>Care &amp; nurture</h1>

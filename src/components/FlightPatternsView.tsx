@@ -25,7 +25,7 @@ export function FlightPatternsView({
   }
   return (
     <div className="view flight-patterns-view">
-      <header className="page-header">
+      <header className="page-header illustrated">
         <div>
           <p className="eyebrow">Garden movement</p>
           <h1>Flight Patterns</h1>

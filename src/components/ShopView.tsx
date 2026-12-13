@@ -349,9 +349,9 @@ export function ShopView({
   )
   return (
     <div className="view shop-view">
-      <header className="page-header shop-heading">
+      <header className="page-header illustrated shop-heading">
         <div>
-          <p className="eyebrow">Small treasures, lovingly chosen</p>
+          <p className="eyebrow">Garden shop</p>
           <h1>Stock up &amp; dress up</h1>
           <p>A little care. A little colour. Something that feels like you.</p>
         </div>

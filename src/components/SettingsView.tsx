@@ -732,7 +732,7 @@ export function SettingsView({
 
   return (
     <div className="view settings-view">
-      <header className="page-header">
+      <header className="page-header illustrated">
         <div>
           <p className="eyebrow">Your space, your choices</p>
           <h1>Settings</h1>
@@ -742,6 +742,27 @@ export function SettingsView({
         </div>
       </header>
 
+      <nav className="settings-jumps" aria-label="Jump to a setting">
+        {[
+          ...(onChooseTheme || onSetTextSize ? [['look-settings-title', 'Appearance']] : []),
+          ['sound-settings-title', 'Sound'],
+          ['backup-title', 'Backups'],
+          ['privacy-title', 'Privacy'],
+          ['about-title', 'About'],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => {
+              const target = document.getElementById(id)
+              target?.focus({ preventScroll: true })
+              target?.scrollIntoView?.({ block: 'start' })
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
       <section className="card" aria-labelledby="garden-settings-title">
         <p className="eyebrow">Garden details</p>
         <h2 id="garden-settings-title">Make the space yours</h2>
@@ -799,7 +820,7 @@ export function SettingsView({
         // settings, while these change the page at once, so they can be seen.
         <section className="card look-settings" aria-labelledby="look-settings-title">
           <p className="eyebrow">Light and lettering</p>
-          <h2 id="look-settings-title">How the garden looks</h2>
+          <h2 id="look-settings-title" tabIndex={-1}>How the garden looks</h2>
           <p className="section-explainer">These change straight away.</p>
           {onChooseTheme && (
             <fieldset className="motion-options">
@@ -854,7 +875,7 @@ export function SettingsView({
         aria-labelledby="sound-settings-title"
       >
         <p className="eyebrow">Garden audio</p>
-        <h2 id="sound-settings-title">Choose what you hear</h2>
+        <h2 id="sound-settings-title" tabIndex={-1}>Choose what you hear</h2>
         <p className="section-explainer">
           Your choice plays whenever the music button in the header is on.
           Everything is created on this device and works offline.
@@ -1123,7 +1144,7 @@ export function SettingsView({
 
       <section className="card backup-card" aria-labelledby="backup-title">
         <p className="eyebrow">Keep a copy</p>
-        <h2 id="backup-title">Backup and restore</h2>
+        <h2 id="backup-title" tabIndex={-1}>Backup and restore</h2>
         <p className="section-explainer">
           {android
             ? 'Your garden lives only in this app, on this phone. A backup file is the only sure way to move it to another phone or bring it back if the app is uninstalled or its storage is cleared. Nothing is uploaded — you choose where the file is saved.'
@@ -1525,7 +1546,7 @@ export function SettingsView({
 
       <section className="card privacy-card" aria-labelledby="privacy-title">
         <p className="eyebrow">Plain-language privacy</p>
-        <h2 id="privacy-title">This garden stays on this device</h2>
+        <h2 id="privacy-title" tabIndex={-1}>This garden stays on this device</h2>
         {android ? (
           <>
             <p>
@@ -1591,7 +1612,7 @@ export function SettingsView({
 
       <section className="card about-card" aria-labelledby="about-title">
         <p className="eyebrow">About</p>
-        <h2 id="about-title">The Butterfly Garden {__APP_VERSION__}</h2>
+        <h2 id="about-title" tabIndex={-1}>The Butterfly Garden {__APP_VERSION__}</h2>
         <p>
           A self-care companion, not a medical device. It does not diagnose,
           treat, cure, or prevent any condition. If you are struggling, please
