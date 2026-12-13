@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60" width="300" height="60">
+  <defs>
+    <linearGradient id="storm" x2=".2" y2="1">
+      <stop stop-color="#9b9ab9"/><stop offset=".65" stop-color="#5c6388"/><stop offset="1" stop-color="#454568"/>
+    </linearGradient>
+    <linearGradient id="rain" x2=".2" y2="1">
+      <stop stop-color="#bcdbea"/><stop offset="1" stop-color="#6693b5"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#edf3fa"/><stop offset="1" stop-color="#a6bac5"/>
+    </linearGradient>
+    <linearGradient id="warm" x2=".3" y2="1">
+      <stop stop-color="#ffea83"/><stop offset=".52" stop-color="#ffbf47"/><stop offset="1" stop-color="#e47d28"/>
+    </linearGradient>
+    <path id="cloud" d="M15 40C0 39 1 21 15 21 16 7 37 5 42 20 59 17 62 40 45 40Z"/>
+    <g id="sun" stroke-width="2.8" stroke-linecap="round">
+      <path stroke="#eeac35" d="M30 3v6m0 42v6M3 30h6m42 0h6M11 11l4 4m30 30 4 4M11 49l4-4m30-30 4-4"/>
+      <path stroke="#f2be52" stroke-width="2" d="M30 5v3m0 44v3M5 30h3m44 0h3M12 12l3 3m30 30 3 3M12 48l3-3m30-30 3-3" transform="rotate(22.5 30 30)"/>
+      <circle cx="30" cy="30" r="16.6" fill="url(#warm)" stroke="#e4912c" stroke-width="1"/>
+      <path d="M20 26q2-6 10-7" fill="none" stroke="#ffec97" stroke-width="2.4"/>
+    </g>
+  </defs>
+  <use href="#cloud" fill="url(#storm)" stroke="#505270"/>
+  <path fill="#ffcf5c" stroke="#d28a30" stroke-linejoin="round" d="M29 31h9l-7 11h6L22 57l5-12h-5z"/>
+  <path stroke="#7b93ba" stroke-width="2.8" stroke-linecap="round" d="M16 45l-2 5m29-5-2 5"/>
+  <g transform="translate(60)">
+    <use href="#cloud" fill="url(#rain)" stroke="#6e98b3"/>
+    <path d="M14 33q-5-4 2-8" fill="none" stroke="#cbe5ef" stroke-width="2" stroke-linecap="round"/>
+    <path fill="#5489bf" d="M19 42q3 12-3 10t3-10M31 45q3 12-3 10t3-10M43 42q3 12-3 10t3-10"/>
+  </g>
+  <g transform="translate(120)">
+    <use href="#cloud" transform="translate(14 4) scale(.77)" fill="url(#rain)" stroke="#7a9bb5"/>
+    <use href="#cloud" transform="translate(-1 14) scale(.86)" fill="url(#mist)" stroke="#879da9"/>
+    <path d="M12 42q-4-4 1-6" stroke="#f5fafb" fill="none" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(180)">
+    <use href="#sun" transform="translate(15 1) scale(.73)"/>
+    <use href="#cloud" transform="translate(-1 17) scale(.84)" fill="url(#mist)" stroke="#8ca6aa"/>
+    <path d="M12 44q-4-4 1-6" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <use href="#sun" x="240"/>
+</svg>

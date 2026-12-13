@@ -459,55 +459,6 @@
   font-size: 0.88rem;
 }
 
-/* Onboarding */
-.onboarding-shell {
-  display: grid;
-  min-height: 100vh;
-  min-height: 100svh;
-  place-items: center;
-  padding: 1.2rem;
-  background:
-    linear-gradient(rgba(29, 62, 49, 0.22), rgba(29, 62, 49, 0.4)),
-    url('./assets/garden-background.webp') center / cover;
-}
-
-.onboarding-card {
-  width: min(560px, 100%);
-  border-radius: 30px;
-  padding: clamp(1.5rem, 5vw, 3rem);
-  text-align: center;
-}
-
-.onboarding-card.lesson-card {
-  width: min(760px, 100%);
-}
-
-.onboarding-card h1 {
-  font-size: clamp(2.3rem, 8vw, 4rem);
-}
-
-.onboarding-card > p,
-.onboarding-card form > p {
-  color: var(--muted);
-}
-
-.onboarding-card form {
-  display: grid;
-  gap: 1rem;
-  text-align: left;
-}
-
-.onboarding-card form h1,
-.onboarding-card form .eyebrow {
-  text-align: center;
-}
-
-.onboarding-art {
-  display: grid;
-  height: 110px;
-  place-items: center;
-}
-
 .chrysalis-note {
   display: flex;
   align-items: center;
@@ -608,11 +559,6 @@
   outline-offset: 5px;
 }
 
-.marigold {
-  transform: scale(1.35);
-  filter: drop-shadow(0 8px 8px rgba(49, 92, 75, 0.2));
-}
-
 .heart-burst {
   position: absolute;
   z-index: 8;
@@ -695,15 +641,6 @@
   content: '';
 }
 
-.garden-heading {
-  width: min(520px, 80%);
-  color: #fff;
-}
-
-.garden-observation {
-  font-family: Georgia, 'Times New Roman', serif;
-}
-
 .garden-flight-space {
   position: absolute;
   container-type: size;
@@ -715,6 +652,9 @@
 
 .garden-plants {
   position: absolute;
+  /* Only the plants take taps. A flying butterfly can be behind the
+     transparent space between stems. */
+  pointer-events: none;
   right: 4%;
   bottom: 0;
   left: 3%;
@@ -726,6 +666,7 @@
 
 .garden-plant {
   position: relative;
+  pointer-events: auto;
   transform-origin: bottom center;
   border: 0;
   background: transparent;
@@ -830,32 +771,6 @@
 .garden-plant.growth-0 .plant-jar { transform: translateX(-50%) scale(1); }
 .garden-plant.growth-1 .plant-jar { transform: translateX(-50%) scale(0.88); }
 .garden-plant.growth-2 .plant-jar { transform: translateX(-50%) scale(0.78); }
-
-.garden-stats {
-  z-index: 5;
-  display: flex;
-  width: min(720px, calc(100% - 2rem));
-  align-items: center;
-  gap: 1.5rem;
-  margin: 1.25rem auto 1.4rem;
-}
-
-.garden-stats > div {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  gap: 0 0.45rem;
-}
-
-.garden-stats > div span {
-  grid-column: 2;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.garden-stats button {
-  margin-left: auto;
-}
 
 .content-grid {
   display: grid;
@@ -971,12 +886,9 @@
   color: var(--muted);
 }
 
-.plant-dot {
+/* The catalogue shows the plant in bloom, the scene its actual growth. */
+.plant-choice .flower-sprite {
   grid-row: 1 / 3;
-  width: 28px;
-  height: 28px;
-  border: 5px dotted #fff9;
-  border-radius: 50%;
 }
 
 /* Today */
@@ -1012,79 +924,61 @@
 
 .daily-seed-note {
   justify-content: flex-end;
-  margin: -1.45rem 0 1.25rem;
+  margin: 0 0 1rem;
 }
 
 .seed-economy-note {
-  width: min(720px, calc(100% - 2rem));
-  margin: -0.7rem auto 1.4rem;
+  display: block;
+  margin: 1rem auto;
+  text-wrap: pretty;
 }
 
 .mood-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: .55rem;
   margin: 1.2rem 0;
 }
-
 .mood-button {
   display: grid;
-  min-height: 128px;
+  min-height: 116px;
   place-items: center;
   align-content: center;
-  gap: 0.3rem;
-  border-radius: 18px;
-  padding: 0.75rem 0.35rem;
+  gap: .25rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: .75rem .25rem;
+  color: var(--forest-dark);
 }
-
+.mood-button:hover {
+  border-color: var(--sage);
+}
 .mood-button.selected {
-  border-color: var(--forest);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--forest);
 }
-
 .mood-button small {
   color: var(--muted);
   text-align: center;
 }
-
 .weather {
-  position: relative;
-  display: inline-block;
-  width: 42px;
-  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: url('./assets/weather.svg?no-inline') 0 center / 500% 100% no-repeat;
   border-radius: 50%;
-  background: #d5d9d5;
 }
-
-.weather::after {
-  position: absolute;
-  right: -4px;
-  bottom: 5px;
-  width: 29px;
-  height: 14px;
-  border-radius: 999px;
-  background: #89958f;
-  box-shadow: -9px -7px 0 -1px #89958f;
-  content: '';
+.weather-2 { background-position-x: 25%; }
+.weather-3 { background-position-x: 50%; }
+.weather-4 { background-position-x: 75%; }
+.weather-5 { background-position-x: 100%; }
+.weather-unsure {
+  border: 2px dashed var(--sage);
+  background: transparent;
+  font: italic 480 1.4rem var(--font-display);
 }
-
-.weather-1 { background: #727a88; }
-.weather-1::before {
-  position: absolute;
-  z-index: 2;
-  bottom: -9px;
-  left: 13px;
-  width: 3px;
-  height: 12px;
-  background: #6488a6;
-  box-shadow: 9px -3px #6488a6, 18px 1px #6488a6;
-  content: '';
-}
-.weather-2 { background: #9bb0bd; }
-.weather-3 { background: #c8ceca; }
-.weather-4 { background: #f0cc62; }
-.weather-4::after { background: #dce3de; box-shadow: -9px -7px 0 -1px #dce3de; }
-.weather-5 { background: #efb844; box-shadow: 0 0 0 7px #f7e5a5; }
-.weather-5::after { display: none; }
 .weather.small { width: 32px; height: 32px; }
 
 .today-view .card > .primary-button {
@@ -1439,7 +1333,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: #68405f;
+  color: var(--bronze);
   font-size: 1.05rem;
   font-weight: 800;
 }
@@ -1525,8 +1419,8 @@
 }
 
 .species-card.undiscovered {
-  background: #f1f0eb;
-  color: #7b817d;
+  background: var(--surface-soft);
+  color: var(--text-soft);
 }
 
 .unknown-butterfly {
@@ -1619,7 +1513,7 @@
 
 .streak-count small {
   margin-top: 0.35rem;
-  color: #645544;
+  color: var(--muted);
   font-size: 0.7rem;
 }
 
@@ -2037,7 +1931,7 @@
 }
 
 .theme-night .garden-heading {
-  text-shadow: 0 2px 18px #0008;
+  text-shadow: none;
 }
 
 .theme-night .secondary-button,
@@ -2154,30 +2048,6 @@
     padding-bottom: 150px;
   }
 
-  .bottom-nav {
-    position: fixed;
-    z-index: 30;
-    right: 0.7rem;
-    bottom: 0.7rem;
-    left: 0.7rem;
-    grid-template-columns: repeat(4, 1fr);
-    border-radius: 20px;
-    padding: 0.4rem;
-  }
-
-  .bottom-nav button {
-    display: grid;
-    min-height: 48px;
-    place-items: center;
-    align-content: center;
-    gap: 0.1rem;
-    border-radius: 14px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 800;
-  }
-
   .content-grid {
     grid-template-columns: 1fr;
   }
@@ -2191,14 +2061,6 @@
 
   .pattern-select-card {
     grid-template-columns: 110px 1fr auto;
-  }
-
-  .mood-grid {
-    /* rem, so a larger text size widens the weathers with their names. */
-    grid-template-columns: repeat(5, minmax(6.25rem, 1fr));
-    overflow-x: auto;
-    /* Keep selected rings and hover lift inside the scrollport on every edge. */
-    padding-block: 0.4rem;
   }
 
   .goal-form {
@@ -2223,11 +2085,6 @@
     align-items: start;
     flex-direction: column;
     margin: 0.8rem 0 1.3rem;
-  }
-
-  .garden-heading {
-    width: 100%;
-    background: linear-gradient(rgba(31, 68, 52, 0.68), transparent);
   }
 
   .lesson-grid {
@@ -2275,25 +2132,8 @@
     width: var(--plant-slot-size);
   }
 
-  .garden-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.7rem;
-  }
-
-  .garden-stats button {
-    grid-column: 1 / -1;
-    margin-left: 0;
-  }
-
   .daily-seed-note {
     justify-content: flex-start;
-    margin-top: -0.8rem;
-  }
-
-  .seed-economy-note {
-    align-items: flex-start;
-    text-align: left;
   }
 
   .guide-card .section-heading {
@@ -2338,14 +2178,6 @@
 
   .card {
     padding: 1.15rem;
-  }
-
-  .mood-grid {
-    grid-template-columns: repeat(5, 5.95rem);
-  }
-
-  .mood-button {
-    min-height: 116px;
   }
 
   .goal-form,
@@ -2471,22 +2303,26 @@
   transform-origin: 50.8333% 47.2727%;
 }
 
-.butterfly-sprite.flapping .wing-left {
-  animation: wing-flap 760ms ease-in-out infinite;
+/* Fold the two planes toward the viewer around their thorax. Perspective
+   scales with the drawing, from a small tab to the welcome illustration.
+   Only these two HTML-level layers move, as in SpriteFrame. */
+.butterfly-sprite.flapping {
+  perspective: calc(var(--sprite-w) * 3);
+  perspective-origin: 50% 47%;
+}
+
+.butterfly-sprite.flapping .wing {
+  --fold: 58deg;
+  animation: wing-flap 960ms ease-in-out infinite;
 }
 
 .butterfly-sprite.flapping .wing-right {
-  animation: wing-flap-mirrored 760ms ease-in-out infinite;
+  --fold: -58deg;
 }
 
 @keyframes wing-flap {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.58) rotate(-2deg); }
-}
-
-@keyframes wing-flap-mirrored {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.58) rotate(2deg); }
+  0%, 88%, 100% { transform: rotateY(0); }
+  48% { transform: rotateY(var(--fold)); }
 }
 
 .flight-traveller .butterfly-sprite.flapping .wing {
@@ -3053,15 +2889,6 @@
   transform: scale(0.96);
 }
 
-.primary-button {
-  animation: gradient-drift 7s ease-in-out infinite alternate;
-}
-
-@keyframes gradient-drift {
-  from { background-position: 0% 30%; }
-  to { background-position: 100% 70%; }
-}
-
 /* Header brand butterfly bobs gently */
 .brand img {
   transition: transform 300ms var(--ease-spring);
@@ -3592,6 +3419,7 @@
 }
 
 .theme-night .stardust-wallet {
+  color: #eee8ff;
   background: linear-gradient(120deg, #33305c, #4c4180);
 }
 
@@ -3610,7 +3438,7 @@
 .page-hidden .sprite-layer,
 .page-hidden .splash-flyer,
 .sprite-frame[data-offscreen] .sprite-layer {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 .reduce-motion .view,
@@ -3862,27 +3690,6 @@
 /* =====================================================================
    Kinder moments (Voyager b, "Now")
    ===================================================================== */
-
-/* "Not sure today": a quiet sixth answer under the five weathers. */
-.unsure-choice {
-  justify-self: start;
-  margin: -0.4rem 0 0.8rem;
-}
-
-.unsure-choice.selected {
-  border-radius: 999px;
-  outline: 2px solid var(--forest);
-  outline-offset: 2px;
-}
-
-.weather-unsure {
-  border: 2px dashed #9aa79f;
-  background: transparent;
-}
-
-.weather-unsure::after {
-  display: none;
-}
 
 /* Undo in place of "Are you sure?" (components/UndoToast). */
 .undo-region {

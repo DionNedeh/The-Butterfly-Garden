@@ -75,3 +75,43 @@
 .region-select select {
   max-width: 18rem;
 }
+
+.settings-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: 1.3rem;
+}
+.settings-jumps button {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: 2rem;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--forest-dark);
+  font-size: .9rem;
+  font-weight: 750;
+}
+.settings-jumps button:hover,
+.settings-view .toggle-row:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--sage);
+}
+.settings-view h2[tabindex] {
+  scroll-margin-top: calc(9rem + env(safe-area-inset-top, 0px));
+}
+.settings-view .toggle-row {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  cursor: pointer;
+}
+.settings-view .toggle-row input {
+  accent-color: var(--forest);
+}
+@media (max-width: 620px) {
+  .settings-jumps button {
+    flex: auto;
+    font-size: .84rem;
+    padding-inline: .65rem;
+  }
+}

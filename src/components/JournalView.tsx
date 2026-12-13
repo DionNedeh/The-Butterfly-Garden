@@ -250,7 +250,7 @@ export function JournalView({
 
   return (
     <div className="view journal-view">
-      <header className="page-header">
+      <header className="page-header illustrated">
         <div>
           <p className="eyebrow">Private to this device</p>
           {/* Focusable from code alone, for when the card below is put away. */}

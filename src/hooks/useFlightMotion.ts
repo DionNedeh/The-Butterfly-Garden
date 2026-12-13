@@ -57,7 +57,6 @@ export function useFlightMotion(
         densityIndex: index,
         aloft,
         auraMargin: preview ? 3 : 12,
-        safeTop: preview ? 0 : Math.min(130, frame.clientHeight * 0.28),
         reducedMotion: reduced || preference.matches,
         calm,
       })

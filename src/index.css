@@ -8,11 +8,11 @@
      journal entries, and the bundled variable faces already carry proper
      metrics and optical sizing. */
   -webkit-font-smoothing: antialiased;
-  --forest: #315c4b;
-  --forest-dark: #224438;
+  --forest: #265c47;
+  --forest-dark: #173f34;
   --sage: #76917c;
-  --cream: #f7f3e8;
-  --paper: #fffdf7;
+  --cream: #f8f6ee;
+  --paper: #fffef9;
   --gold: #e7ad45;
   --coral: #cc725c;
   --lavender: #8a7ba4;

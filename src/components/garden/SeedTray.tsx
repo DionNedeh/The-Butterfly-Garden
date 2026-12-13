@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { plants, species } from '../../data/content'
 import { PLANT_CAPACITY } from '../../lib/plantManagement'
-import { PLANT_SEED_COST } from '../../lib/progression'
+import { FlowerSprite } from '../sprites/FlowerSprite'
+import { MAX_PLANT_GROWTH, PLANT_SEED_COST } from '../../lib/progression'
 
 const speciesById = new Map(species.map((item) => [item.id, item]))
 
@@ -27,10 +28,11 @@ export function SeedTray({
 }) {
   const tray = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (seedFocus) tray.current?.scrollIntoView({ block: 'start' })
+    tray.current?.focus({ preventScroll: true })
+    tray.current?.scrollIntoView?.({ block: 'start' })
   }, [seedFocus])
   return (
-    <section ref={tray} className="card seed-tray" aria-labelledby="seed-tray-title">
+    <section ref={tray} tabIndex={-1} className="card seed-tray" aria-labelledby="seed-tray-title">
       <div className="section-heading">
         <div>
           <p className="eyebrow">Choose a new beginning</p>
@@ -54,11 +56,7 @@ export function SeedTray({
             key={plant.id}
             onClick={() => onPlant(plant.id)}
           >
-            <span
-              className="plant-dot"
-              style={{ backgroundColor: plant.color }}
-              aria-hidden="true"
-            />
+            <FlowerSprite plantId={plant.id} growth={MAX_PLANT_GROWTH} size={48} still />
             <strong>{plant.name}</strong>
             <small>
               {plant.kind === 'host'

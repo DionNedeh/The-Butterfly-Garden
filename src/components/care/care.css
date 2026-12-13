@@ -1,3 +1,86 @@
+/* A small window onto the meadow, with a clearing for the companion. */
+.care-view .care-portrait {
+  width: 100%;
+  min-height: 250px;
+  padding: 1.1rem .5rem;
+  align-content: center;
+  background:
+    radial-gradient(ellipse closest-side, #fff5d9ee, #fff7dbaa 58%, transparent 130%),
+    url('../../assets/thumb-cottage-bloom.webp') center / cover;
+  border-radius: 120px 120px 20px 20px;
+  box-shadow: inset 0 0 0 1px #38451929;
+}
+.theme-night .care-view .care-portrait {
+  background:
+    radial-gradient(ellipse closest-side, #c4d8e396, transparent 125%),
+    url('../../assets/thumb-cottage-bloom-night.webp') center / cover;
+}
+.care-portrait .pettable {
+  filter: drop-shadow(0 8px 5px #24170140);
+}
+.care-view .creature-chip {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: none;
+  border-radius: 2rem;
+}
+.care-view .creature-chip.selected {
+  border-color: var(--forest);
+  background: var(--accent-soft);
+}
+.care-view .creature-picker {
+  padding: .35rem .35rem 1rem;
+}
+.care-view .care-action {
+  border: 1px solid var(--edge);
+  background: var(--surface-soft);
+  align-content: start;
+}
+.care-view .care-action-icon {
+  color: var(--forest-dark);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+.care-view .care-action.done {
+  background: var(--accent-soft);
+}
+.care-view .care-stage-layout {
+  gap: 1.15rem;
+}
+.care-view .bond-bar {
+  height: 9px;
+  background: var(--surface-soft);
+}
+.care-view .care-name-input {
+  font-weight: 490;
+  letter-spacing: -.035em;
+}
+@media (max-width: 720px) {
+  .care-view .care-portrait {
+    max-width: none;
+    min-height: 180px;
+    border-radius: 16px;
+    padding: .25rem;
+  }
+  .care-view .care-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+  }
+  .care-view .care-action {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: .75rem;
+  }
+  .care-view .care-action-meta {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 374px) {
+  .care-view .care-action-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* The Care page's own pieces, loaded with it. Theme colours only (they turn
    with .theme-night), and nothing here moves. */
 

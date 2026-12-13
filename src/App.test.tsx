@@ -260,6 +260,19 @@ describe('arriving at an address', { timeout: WHOLE_APP_TIMEOUT_MS }, () => {
     await waitFor(() => expect(window.location.hash).toBe('#/today'))
   })
 
+  it('opens the weather question from the garden without picking an answer', async () => {
+    const user = await openGarden()
+    await user.click(screen.getByRole('button', { name: 'Check in' }))
+    const question = await screen.findByRole(
+      'heading',
+      { name: 'What is your inner weather?' },
+      { timeout: LAZY_PAGE_MS },
+    )
+    await waitFor(() => expect(question).toHaveFocus())
+    expect(window.location.hash).toBe('#/today/check-in')
+    expect(screen.getByRole('button', { name: 'Save check-in' })).toBeDisabled()
+  })
+
   it('opens the "Check in" shortcut on Today, at the weather question', async () => {
     window.history.replaceState(null, '', '/#/today/check-in')
     await openGardenAt('Today')

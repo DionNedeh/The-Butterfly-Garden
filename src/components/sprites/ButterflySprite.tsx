@@ -1,4 +1,5 @@
 import { memo, useId, type ReactNode } from 'react'
+import monarchWing from '../../assets/monarch-wing.svg?no-inline'
 import { getSpecies } from '../../lib/progression'
 import type { ButterflyWingShape, OutfitSlot } from '../../types'
 import { OutfitLayers, type OutfitAnchor } from './OutfitOverlay'
@@ -60,40 +61,6 @@ function wingMarkings(
   glow: string,
 ): ReactNode {
   switch (pattern) {
-    case 'monarch-veins':
-      return (
-        <g clipPath={clip}>
-          {/* black veins radiating through the orange */}
-          {[
-            'M58 48 L14 14',
-            'M58 48 L8 26',
-            'M58 48 L16 42',
-            'M58 55 L22 62',
-            'M58 55 L26 78',
-            'M58 55 L36 89',
-          ].map((d) => (
-            <path key={d} d={d} stroke={secondary} strokeWidth="2.4" fill="none" />
-          ))}
-          {/* dark margins with white spots */}
-          <path
-            d="M58 46 C46 18 26 4 10 10 C0 16 2 34 14 46 L20 40 C10 32 8 20 16 16 C28 12 44 24 54 48 Z"
-            fill={secondary}
-          />
-          <path
-            d="M58 58 C56 74 46 92 30 92 C18 92 12 78 18 68 L24 72 C20 78 24 86 31 86 C41 86 52 72 54 58 Z"
-            fill={secondary}
-          />
-          {[
-            [16, 14],
-            [10, 24],
-            [12, 36],
-            [22, 82],
-            [32, 88],
-          ].map(([cx, cy]) => (
-            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.8" fill="#fdf6e3" />
-          ))}
-        </g>
-      )
     case 'swallowtail-gold-spots':
       return (
         <g clipPath={clip}>
@@ -521,21 +488,38 @@ export const ButterflySprite = memo(function ButterflySprite({
           {/* The wing is described once and mirrored, rather than building the
               whole marking layer twice for every butterfly on screen. */}
           <g id={wingId}>
-            <path
-              d={shape.fore}
-              fill={primary}
-              stroke={secondary}
-              strokeWidth={isClear ? 2.2 : 1.2}
-              opacity={isClear ? 0.55 : 1}
-            />
-            <path
-              d={shape.hind}
-              fill={primary}
-              stroke={secondary}
-              strokeWidth={isClear ? 2.2 : 1.2}
-              opacity={isClear ? 0.5 : 0.96}
-            />
-            {wingMarkings(pattern, secondary, clip, `url(#${glowId})`)}
+            {pattern === 'monarch-veins' ? (
+              <image href={monarchWing} width="60" height="110" />
+            ) : (
+              <>
+                <path
+                  d={shape.fore}
+                  fill={primary}
+                  stroke={secondary}
+                  strokeWidth={isClear ? 2.2 : 1.2}
+                  opacity={isClear ? 0.55 : 1}
+                />
+                <path
+                  d={shape.hind}
+                  fill={primary}
+                  stroke={secondary}
+                  strokeWidth={isClear ? 2.2 : 1.2}
+                  opacity={isClear ? 0.5 : 0.96}
+                />
+                {/* Fine branching veins beneath each species' markings. */}
+                <path
+                  clipPath={clip}
+                  d="M58 49 Q41 26 12 12 M58 49 Q37 33 3 27 M58 49 Q36 47 11 38
+                    M58 53 Q33 54 10 73 M58 53 Q30 66 22 93 M58 53 Q45 62 39 92
+                    M37 31 29 12 M31 35 16 21 M36 67 19 76 M46 70 30 89"
+                  fill="none"
+                  stroke={secondary}
+                  strokeWidth="1.35"
+                  opacity={isClear ? 0.15 : 0.34}
+                />
+                {wingMarkings(pattern, secondary, clip, `url(#${glowId})`)}
+              </>
+            )}
           </g>
         </defs>
         <use href={`#${wingId}`} />

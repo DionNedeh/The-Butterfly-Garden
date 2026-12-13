@@ -1,3 +1,103 @@
+/* Put the weather first, including when Today opens from the garden. */
+.check-in-card .mood-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.check-in-card .mood-button {
+  background: var(--surface);
+}
+.check-in-card .mood-button.selected {
+  background: var(--accent-soft);
+}
+.check-in-card .mood-button:nth-child(1) { --tint: #a092d0; }
+.check-in-card .mood-button:nth-child(2) { --tint: #84bfe5; }
+.check-in-card .mood-button:nth-child(3) { --tint: #9eb2bc; }
+.check-in-card .mood-button:nth-child(4) { --tint: #efbf67; }
+.check-in-card .mood-button:nth-child(5) { --tint: #ffac45; }
+.check-in-card .mood-button:not(.unsure-choice) {
+  background-image: linear-gradient(color-mix(in srgb, var(--tint) 19%, transparent), transparent);
+}
+.check-in-card .check-in-save {
+  width: 100%;
+}
+#mood-choose-hint {
+  margin: .7rem 0 0;
+  text-align: center;
+}
+.day-notes .sunlight-meter {
+  background: transparent;
+  color: var(--forest-dark);
+  padding: 0;
+  margin-bottom: .9rem;
+}
+.day-notes .sunlight-meter svg {
+  box-sizing: content-box;
+  padding: .68rem;
+  border-radius: 50%;
+  background: #fff0c7;
+  color: #90560d;
+}
+.day-notes .daily-seed-note {
+  font-size: .92rem;
+  display: block;
+  margin: 0;
+}
+.day-notes .daily-seed-note svg {
+  margin-right: .35rem;
+  vertical-align: middle;
+}
+.day-notes .next-tend {
+  margin: .7rem 0 0;
+}
+.day-notes .moonlight-card {
+  opacity: 1;
+  background-image: linear-gradient(130deg, #8c91c523, #8c91c508);
+}
+.day-notes .moonlight-card p:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .today-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  .today-view > * {
+    grid-column: 1 / -1;
+  }
+  .today-view > .check-in-card,
+  .today-view > .day-notes {
+    grid-column: auto;
+  }
+}
+@media (max-width: 540px) {
+  .check-in-card .mood-grid {
+    gap: .45rem;
+  }
+  .check-in-card .mood-button {
+    font-size: .9rem;
+    min-height: 98px;
+    grid-template-rows: 46px auto;
+  }
+  .check-in-card .weather {
+    width: 40px;
+    height: 40px;
+  }
+  /* Keep the poetic descriptions in each accessible name. */
+  .check-in-card .mood-button small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 410px) {
+  :root[data-text-size] .check-in-card .mood-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* The check-in's optional extras and the next step offered after it. The
    components that draw them import this file, so it arrives with Today
    rather than in the stylesheet every page waits for. Colours come from the
@@ -24,9 +124,7 @@
   gap: 0.55rem;
 }
 
-/* A chevron that points down while folded and up while open. It is an
-   element of its own: every .text-button already draws its hover underline
-   on ::after, and the two would merge. */
+/* Point down while folded and up while open. */
 .check-in-extras-chevron {
   display: inline-block;
   flex: none;

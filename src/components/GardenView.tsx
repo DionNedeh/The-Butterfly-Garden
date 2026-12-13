@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { plants, species } from '../data/content'
 import { flightPatterns } from '../data/flightPatterns'
-import { getDailyPromptIndex, toLocalDate } from '../lib/date'
+import { formatJournalDate, getDailyPromptIndex, toLocalDate } from '../lib/date'
 import { distinctSpeciesRaised } from '../lib/speciesAcquisition'
 import { FlyingButterfly } from './FlyingButterfly'
 import { JarSprite } from './sprites/JarSprite'
@@ -120,6 +120,7 @@ export function GardenView({
   onSelectCompanion,
   onRenameCreature,
   onOpenCare,
+  onCheckIn,
   onCareFor,
   seedFocus,
   onOpenGuide,
@@ -138,6 +139,7 @@ export function GardenView({
   onSelectCompanion: (creatureId: string) => void
   onRenameCreature: (creatureId: string, name: string) => void
   onOpenCare: () => void
+  onCheckIn?: () => void
   /** Opens Care with one companion chosen, from its card in the scene. */
   onCareFor?: (creatureId: string) => void
   seedFocus?: string
@@ -330,6 +332,7 @@ export function GardenView({
   const gardenFull = state.plants.length >= PLANT_CAPACITY
   const plantBlocker = plantingBlocker(state, PLANT_SEED_COST)
   const gardenTitle = useRef<HTMLHeadingElement>(null)
+  const plantButton = useRef<HTMLButtonElement>(null)
   const welcomeBack =
     onPutAwayWelcomeBack && welcomeBackToday(state.profile, today)
   // On an iPhone or iPad in a browser, how to keep the garden on the Home
@@ -341,6 +344,28 @@ export function GardenView({
 
   return (
     <div className="view garden-view">
+      <div className="garden-heading">
+        <p className="eyebrow">
+          <Icon name={night ? 'moon' : 'sun'} size={17} />
+          <time dateTime={today}>{formatJournalDate(today)}</time>
+        </p>
+        {/* Focusable by script only: the recap's fade to night lands here. */}
+        <h1 id="garden-title" tabIndex={-1} ref={gardenTitle}>
+          {state.profile?.gardenName}
+        </h1>
+        <p className="garden-observation">
+          {/* A space holds the line's place while its words load. */}
+          <Suspense fallback={'\u00a0'}>
+            <GardenLine
+              localDate={today}
+              speciesId={active?.speciesId}
+              night={night}
+              region={region}
+              hemisphere={hemisphere}
+            />
+          </Suspense>
+        </p>
+      </div>
       <section
         className={`garden-hero backdrop-${displayedScene.id}`}
         style={{ backgroundImage: `url(${backdropAssets[displayedScene.id][displayedScene.night ? 'night' : 'image']})` }}
@@ -373,26 +398,6 @@ export function GardenView({
             <Fireflies />
           </Suspense>
         )}
-        <div className="garden-heading">
-          <p className="eyebrow">Your living sanctuary</p>
-          {/* Focusable by script only: the recap's fade to night lands here. */}
-          <h1 id="garden-title" tabIndex={-1} ref={gardenTitle}>
-            {state.profile?.gardenName}
-          </h1>
-          <p className="garden-observation">
-            {/* A space holds the line's place while its words load. */}
-            <Suspense fallback={'\u00a0'}>
-              <GardenLine
-                localDate={today}
-                speciesId={active?.speciesId}
-                night={night}
-                region={region}
-                hemisphere={hemisphere}
-              />
-            </Suspense>
-          </p>
-        </div>
-
         <div
           className="garden-flight-space"
           aria-label="Butterflies flying in the garden"
@@ -474,6 +479,32 @@ export function GardenView({
             )
           })}
         </div>
+      </section>
+      <section className="garden-stats" aria-label="Garden resources">
+        <div>
+          <Icon name="seed" />
+          <strong>{state.seeds}</strong>
+          <span>seeds ready</span>
+        </div>
+        <div>
+          <Icon name="leaf" />
+          {/* Distinct species, not creatures: two Monarchs are one species
+              welcomed, which is what the label has always claimed. */}
+          <strong>
+            {distinctSpeciesRaised(state)} / {species.length}
+          </strong>
+          <span>species welcomed</span>
+        </div>
+        <button
+          ref={plantButton}
+          className="primary-button"
+          onClick={() => setShowSeedTray((value) => !value)}
+          disabled={Boolean(plantBlocker)}
+          aria-describedby={plantBlocker ? 'planting-blocker' : undefined}
+          aria-expanded={showSeedTray}
+        >
+          Plant a seed
+        </button>
       </section>
       {/* Outside the scene, so nothing styled for the scene reaches the card. */}
       {meeting && (meeting.id === GUIDE_ID || meetingCreature) && (
@@ -558,46 +589,27 @@ export function GardenView({
           saved image remains in your backup.
         </p>
       )}
-      <div className="garden-quick-links">
-        <button className="text-button" onClick={onOpenCare}>
-          Tend your companions →
-        </button>
-        {onOpenGuide && (
-          <button className="text-button" onClick={onOpenGuide}>
-            Find a butterfly & its seed →
-          </button>
-        )}
-      </div>
-      <section className="garden-stats" aria-label="Garden resources">
-        <div>
-          <Icon name="seed" />
-          <strong>{state.seeds}</strong>
-          <span>seeds ready</span>
-        </div>
-        <div>
-          <Icon name="leaf" />
-          {/* Distinct species, not creatures: two Monarchs are one species
-              welcomed, which is what the label has always claimed. */}
-          <strong>
-            {distinctSpeciesRaised(state)} / {species.length}
-          </strong>
-          <span>species welcomed</span>
-        </div>
-        <button
-          className="secondary-button compact"
-          onClick={() => setShowSeedTray((value) => !value)}
-          disabled={Boolean(plantBlocker)}
-          aria-describedby={plantBlocker ? 'planting-blocker' : undefined}
-          aria-expanded={showSeedTray}
-        >
-          Plant a seed
-        </button>
-      </section>
       {plantBlocker && (
         <p className="capacity-note" id="planting-blocker">
           {plantBlocker}
         </p>
       )}
+      <div className="garden-quick-links">
+        {onCheckIn && (
+          <button onClick={onCheckIn}>
+            <Icon name="sun" size={24} /> Check in
+          </button>
+        )}
+        <button onClick={onOpenCare}>
+          <Icon name="care" size={24} /> Companions
+        </button>
+        {onOpenGuide && (
+          <button onClick={onOpenGuide}>
+            <Icon name="flower" size={24} /> Field guide
+          </button>
+        )}
+      </div>
+
       <p className="seed-economy-note">
         Earn {DAILY_SEED_REWARD} seed with your first Sunlight each day and{' '}
         {EMERGENCE_SEED_REWARD} when a butterfly emerges. Each new plant costs{' '}
@@ -609,6 +621,28 @@ export function GardenView({
           </Suspense>
         )}
       </p>
+
+      {showSeedTray && (
+        <Suspense fallback={null}>
+          <SeedTray
+            seeds={state.seeds}
+            gardenFull={gardenFull}
+            seedFocus={seedFocus}
+            onPlant={(plantId) => {
+              onPlant(plantId)
+              if (state.seeds <= PLANT_SEED_COST || state.plants.length + 1 >= PLANT_CAPACITY) {
+                setShowSeedTray(false)
+                gardenTitle.current?.focus()
+              }
+            }}
+            onClose={() => {
+              setShowSeedTray(false)
+              if (plantBlocker) gardenTitle.current?.focus()
+              else plantButton.current?.focus()
+            }}
+          />
+        </Suspense>
+      )}
 
       <section
         className="card plant-inspector"
@@ -640,11 +674,7 @@ export function GardenView({
                 }}
                 aria-pressed={selectedPlantId === plant.id}
               >
-                <span
-                  className="plant-dot"
-                  style={{ backgroundColor: definition?.color }}
-                  aria-hidden="true"
-                />
+                <FlowerSprite plantId={plant.plantId} growth={MAX_PLANT_GROWTH} size={34} still />
                 {definition?.name ?? 'Plant'} {index + 1}
               </button>
             )
@@ -675,21 +705,6 @@ export function GardenView({
           <p className="empty-copy">Choose a plant to open its field guide.</p>
         )}
       </section>
-
-      {showSeedTray && (
-        <Suspense fallback={null}>
-          <SeedTray
-            seeds={state.seeds}
-            gardenFull={gardenFull}
-            seedFocus={seedFocus}
-            onPlant={(plantId) => {
-              onPlant(plantId)
-              if (state.seeds <= 1) setShowSeedTray(false)
-            }}
-            onClose={() => setShowSeedTray(false)}
-          />
-        </Suspense>
-      )}
 
       <section className="content-grid">
         <div className="card">

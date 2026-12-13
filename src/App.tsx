@@ -938,6 +938,7 @@ function App() {
               onSelectCompanion={garden.selectCompanion}
               onRenameCreature={garden.renameCreature}
               onOpenCare={() => setView('care')}
+              onCheckIn={() => navigate({ view: 'today', checkIn: true })}
               onCareFor={(companionId) => navigate({ view: 'care', companionId })}
               seedFocus={seedFocus}
               onOpenGuide={() => setView('guide')}

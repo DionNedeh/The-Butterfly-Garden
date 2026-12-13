@@ -35,6 +35,26 @@ async function reachStarterGoals() {
 }
 
 describe('meeting the garden', () => {
+  it('can go back through setup without starting over or creating a garden', async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<Onboarding onComplete={onComplete} />)
+    const press = (name: string) => user.click(screen.getByRole('button', { name }))
+    await press('Enter the garden')
+    await user.type(screen.getByLabelText('Your name'), 'Robin')
+    await press('Meet your garden guide')
+    await user.click(screen.getByRole('checkbox', { name: /^Drink a glass of water/ }))
+    await press('Continue')
+    expect(screen.getByRole('img', { name: 'Step 3 of 3' })).toBeInTheDocument()
+    await press('Back')
+    expect(screen.getByRole('checkbox', { name: /^Drink a glass of water/ })).toBeChecked()
+    await press('Back')
+    expect(screen.getByLabelText('Your name')).toHaveValue('Robin')
+    await press('Back')
+    expect(screen.getByRole('heading', { name: 'Welcome to your butterfly garden' })).toHaveFocus()
+    expect(onComplete).not.toHaveBeenCalled()
+  })
+
   it('walks from the welcome, through naming, to the guide, and plants the garden', async () => {
     const user = userEvent.setup()
     const onComplete = vi.fn()

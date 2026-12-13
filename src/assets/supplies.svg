@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="100" viewBox="0 0 600 100" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="sage" x2=".8" y2=".9">
+      <stop stop-color="#cfda6f"/><stop offset=".6" stop-color="#72a550"/><stop offset="1" stop-color="#337457"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".2" y2="1">
+      <stop stop-color="#ccf6f6"/><stop offset=".6" stop-color="#72c0d4"/><stop offset="1" stop-color="#4088b3"/>
+    </linearGradient>
+    <radialGradient id="blush" cx=".35" cy=".27" r=".74">
+      <stop stop-color="#ffab88"/><stop offset=".45" stop-color="#e56953"/><stop offset="1" stop-color="#ac3539"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".15" y2="1">
+      <stop stop-color="#ffed9a"/><stop offset=".55" stop-color="#f9b63e"/><stop offset="1" stop-color="#c36c20"/>
+    </linearGradient>
+    <g id="leaf">
+      <path fill="url(#sage)" stroke="#477444" stroke-width="2" d="M29 71Q14 31 74 14Q85 66 29 71Z"/>
+      <path fill="none" stroke="#386843" stroke-width="1.9" d="M19 84Q50 53 67 24M34 66L38 46M47 49L49 34M36 64L59 57M49 48L65 43"/>
+      <path d="M32 52Q34 37 56 26" stroke="#f6eb9b" stroke-width="2" fill="none"/>
+    </g>
+    <g id="berry">
+      <circle r="19" fill="url(#blush)" stroke="#933137" stroke-width="2"/>
+      <path d="M-12-5Q-10-11-5-12" fill="none" stroke="#ffe3cb" stroke-width="3"/>
+      <path d="M6 14l1-4 4-2-4-1-2-4-1 4-4 2 5 1Z" fill="#813532"/>
+    </g>
+    <g id="star" fill="#fffadb" stroke="#bc8738" stroke-width="1">
+      <path d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9Z"/>
+    </g>
+    <g id="drop">
+      <path d="M50 8C43 25 24 40 24 59C24 94 76 94 76 59C76 39 57 25 50 8Z" fill="url(#lake)" stroke="#397893" stroke-width="2"/>
+      <path d="M35 55Q36 48 43 40" fill="none" stroke="#f5ffff" stroke-width="5"/>
+      <circle cx="35" cy="63" r="2.4" fill="#fff"/>
+      <path d="M52 78Q64 76 68 66" fill="none" stroke="#a2ebeb" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#leaf" transform="rotate(-47 24 76) scale(.85) translate(6 10)"/>
+  <use href="#leaf" transform="rotate(35 24 76) scale(.81) translate(4 17)"/>
+  <use href="#leaf" transform="translate(6 -1)"/>
+  <path d="M14 71L31 84M17 67L34 80" stroke="#b8803b" stroke-width="4"/>
+  <g transform="translate(100)">
+    <use href="#leaf" transform="translate(49 0) scale(.48)"/>
+    <path d="M34 48Q37 25 62 20M65 51Q51 40 55 24" fill="none" stroke="#426b35" stroke-width="3"/>
+    <use href="#berry" x="33" y="48"/><use href="#berry" x="68" y="54"/><use href="#berry" x="44" y="69"/>
+  </g>
+  <use href="#drop" x="200"/>
+  <use href="#star" x="273" y="26"/><use href="#star" x="218" y="39"/>
+  <g transform="translate(300)">
+    <path fill="url(#lake)" stroke="#467e99" stroke-width="2" d="M14 51H86C83 97 17 97 14 51Z"/>
+    <path d="M17 51Q10 36 25 35Q28 20 42 27Q51 17 59 32Q71 21 78 38Q93 37 82 51Z" fill="#d5f4f6" stroke="#78a3b2" stroke-width="2"/>
+    <path d="M14 51H86" stroke="#43728d" stroke-width="9"/><path d="M14 50H86" stroke="#fbfeff" stroke-width="6"/>
+    <circle cx="64" cy="13" r="6" fill="#c9eff5" stroke="#609faa" stroke-width="2"/>
+    <circle cx="30" cy="15" r="4" fill="#c9eff5" stroke="#609faa" stroke-width="2"/>
+    <use href="#star" x="40" y="66"/>
+  </g>
+  <g transform="translate(400)">
+    <path d="M41 26V14H59V26L63 39Q92 60 65 83H35Q8 60 37 39Z" fill="#f8e8b8" stroke="#926033" stroke-width="2"/>
+    <path d="M26 53Q39 47 52 52T74 51Q81 64 64 79H36Q22 66 26 53Z" fill="url(#gold)"/>
+    <path d="M34 55Q31 60 35 66" fill="none" stroke="#fff8d9" stroke-width="4"/>
+    <path d="M38 11H62L60 21H40Z" fill="#c18c57" stroke="#855430" stroke-width="2"/>
+    <rect x="36" y="21" width="28" height="8" rx="4" fill="#ffdc8b" stroke="#905a28" stroke-width="2"/>
+    <use href="#star" x="59" y="58"/><use href="#star" x="78" y="29"/>
+  </g>
+  <g transform="translate(500)">
+    <use href="#leaf" transform="translate(43 1) scale(.56)"/>
+    <path d="M12 45Q49 33 85 31Q101 69 65 81Q25 96 12 45Z" fill="url(#blush)" stroke="#9e4438" stroke-width="2"/>
+    <path d="M14 44L84 31Q77 63 55 68Q30 75 14 44Z" fill="#ffe7b1" stroke="#cc833b" stroke-width="2"/>
+    <path d="M44 47Q50 58 52 44Q46 41 44 47Z" fill="#70492d"/>
+  </g>
+</svg>

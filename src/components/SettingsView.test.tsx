@@ -32,6 +32,17 @@ function renderSettings<Extra extends Record<string, unknown>>(
 }
 
 describe('SettingsView data management', () => {
+  it('jumps to settings without starting a backup or changing the garden', async () => {
+    const user = userEvent.setup()
+    const { onExportGarden, onUpdateProfile } = renderSettings()
+    const links = within(screen.getByRole('navigation', { name: 'Jump to a setting' }))
+    expect(links.queryByRole('button', { name: 'Appearance' })).toBeNull()
+    await user.click(links.getByRole('button', { name: 'Backups' }))
+    expect(screen.getByRole('heading', { name: 'Backup and restore' })).toHaveFocus()
+    expect(onExportGarden).not.toHaveBeenCalled()
+    expect(onUpdateProfile).not.toHaveBeenCalled()
+  })
+
   it('offers a backup and hands the file straight to the device', async () => {
     const user = userEvent.setup()
     const createObjectURL = vi.fn(() => 'blob:garden')
