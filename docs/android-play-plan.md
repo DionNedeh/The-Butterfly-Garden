@@ -2,7 +2,8 @@
 
 **Status:** phases 0 to 4 are built; phase 5, the release candidate, is under
 way (section 5). The app is not on Google Play yet. Agreed with the owner on
-28–29 September 2026; status last checked against the code on 1 November 2026.
+28–29 September 2026; status last checked against the code on 29 November 2026
+(the Pass licence key is still empty and nothing is on Google Play).
 What is left for the first release, 4.0, is in
 [plans/4.0-android-packaging.md](plans/4.0-android-packaging.md); the owner's
 decisions in section 7 are D-1 to D-3 of
@@ -85,8 +86,11 @@ Same React app, two builds
 
 **Built.** Native: `android/app/src/main/java/.../billing/` —
 `GardenBillingPlugin` (Play Billing Library 9.1), `PassEntitlement` (every
-rule, JVM-tested) and `PurchaseSignature` (licence-key check, JVM-tested).
-Web: `src/lib/playBilling.ts` (typed, validating bridge),
+rule, JVM-tested), `PackOwnership` (the one-time content packs' rules,
+JVM-tested) and `PurchaseSignature` (licence-key check, JVM-tested).
+Web: `src/lib/playBilling.ts` (typed, validating bridge for the Pass's
+state, which start-up needs), `src/lib/passPurchase.ts` (offers, purchase
+and Play's subscription page, loaded with the pages that use them),
 `src/lib/passEntitlement.ts` (the store), `playProvider` in
 `src/lib/gardenPass.ts`, `src/lib/passOffers.ts` (offer wording) and
 `src/components/shop/GardenPassPanel.tsx`. Settings has the Garden Pass card
@@ -113,7 +117,17 @@ Native (`GardenBilling`, Java):
 - opens Play's subscription centre for manage/cancel;
 - keeps the last verified result in app-private storage, excluded from
   backups, honoured for up to 7 days when Play cannot be reached, never for
-  someone who was never verified.
+  someone who was never verified;
+- makes room for one-time content packs beside the subscription (none is
+  sold in 4.0): each time Play is asked about the Pass it is asked about
+  one-time purchases too, and at no other moment; each is verified and
+  acknowledged, never consumed, and what is owned is kept by product id in
+  the same app-private storage, so the app knows it at start-up without
+  asking Play and a new install gets it back when the Garden Pass is opened
+  (`PackOwnership`, JVM-tested). Owning a pack never makes start-up ask Play;
+- answers a subscriber's app at start-up from that result at once, on the
+  same terms, so Pass outfits and scenes are on screen from the first frame,
+  then asks Play and replaces it with Play's answer as soon as it comes.
 
 Web side: a Play provider with source `verified-provider`, and a small store
 so the tree re-renders when entitlement changes. Entitlement is never read
@@ -139,7 +153,10 @@ also Android lint, JVM unit tests and a debug build.
    is in place.
 4. **Store readiness.** Done, as drafts for the owner: privacy policy page
    (`public/privacy.html`), listing text, screenshots, Play Console answers
-   and third-party notices (`docs/play-store/README.md`).
+   and third-party notices (`docs/play-store/README.md`). The listing text was
+   rewritten for 4.0 on 29 November 2026 to cover the features since 3.0. The
+   screenshots still predate those features and are to be made again before
+   4.0 (P-5 of [plans/4.0-android-packaging.md](plans/4.0-android-packaging.md)).
 5. **Release candidate.** Under way. Built: the signed bundle, made only on
    request by `android.yml`'s `release` job from the `play-release`
    environment's secrets. The features since 3.0 (breathing, the comfort

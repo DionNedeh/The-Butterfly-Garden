@@ -107,6 +107,19 @@ export default defineConfig(({ mode }) => {
         configResolved(config) {
           outDir = resolve(config.root, config.build.outDir)
         },
+        // The page Capacitor shows when the phone's WebView is too old for
+        // the app, or the app could not load (capacitor.config.ts's
+        // server.errorPath). The PWA never needs it, so it is not in public/.
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'webview-update.html',
+            source: readFileSync(
+              new URL('./src/android/webview-update.html', import.meta.url),
+              'utf8',
+            ),
+          })
+        },
         closeBundle() {
           rmSync(resolve(outDir, 'screenshots'), { recursive: true, force: true })
           // The calendar files are linked only from the PWA on an iPhone or

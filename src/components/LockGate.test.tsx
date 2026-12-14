@@ -251,7 +251,7 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
 
   it('does not start the clock while a photo is chosen, as Android’s picker sends the app to the background', async () => {
     await lockedAndOpen()
-    await chooseAutoLock(1)
+    await chooseAutoLock(15)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const photo = photoField()
     fireEvent.click(photo)
@@ -264,14 +264,14 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
 
     // Once it is chosen, the next time out of sight counts as ever.
     act(() => app.active?.(false))
-    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    await act(() => vi.advanceTimersByTimeAsync(15 * 60_000))
     vi.useRealTimers()
     await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
   })
 
   it('does not lock on the way back from the camera, whichever comes first, the photo or the app', async () => {
     await lockedAndOpen()
-    await chooseAutoLock(1)
+    await chooseAutoLock(15)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const photo = photoField()
     fireEvent.click(photo)
@@ -287,7 +287,7 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
 
   it('starts the clock once a chooser is put away while the garden is still out of sight', async () => {
     await lockedAndOpen()
-    await chooseAutoLock(1)
+    await chooseAutoLock(15)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const photo = photoField()
     fireEvent.click(photo)
@@ -295,7 +295,7 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
     await act(() => vi.advanceTimersByTimeAsync(5 * 60_000))
     expect(gardenRepository.lockState()).toBe('unlocked')
     fireEvent(photo, new Event('cancel', { bubbles: true }))
-    await act(() => vi.advanceTimersByTimeAsync(59_000))
+    await act(() => vi.advanceTimersByTimeAsync(15 * 60_000 - 1_000))
     expect(gardenRepository.lockState()).toBe('unlocked')
     await act(() => vi.advanceTimersByTimeAsync(1_000))
     vi.useRealTimers()
@@ -333,7 +333,7 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
 
   it('waits while a goal is open to edit, its words not being a draft, and locks once it is put away', async () => {
     await lockedAndOpen()
-    await chooseAutoLock(1)
+    await chooseAutoLock(15)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const editor = (
       <GoalEditor
@@ -365,7 +365,7 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
       target: { value: 'Drink a glass of water by the window' },
     })
     act(() => app.active?.(false))
-    await act(() => vi.advanceTimersByTimeAsync(30 * 60_000))
+    await act(() => vi.advanceTimersByTimeAsync(20 * 60_000))
     act(() => app.active?.(true))
     expect(gardenRepository.lockState()).toBe('unlocked')
     expect(screen.getByRole('textbox', { name: /^Edit goal/ })).toHaveValue(
@@ -374,14 +374,14 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
 
     rerender(page(false))
     act(() => app.active?.(false))
-    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    await act(() => vi.advanceTimersByTimeAsync(15 * 60_000))
     vi.useRealTimers()
     await waitFor(() => expect(gardenRepository.lockState()).toBe('locked'))
   })
 
   it('looks again while out of sight, starting the clock once what it waited on has gone', async () => {
     await lockedAndOpen()
-    await chooseAutoLock(1)
+    await chooseAutoLock(15)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const page = (open: boolean) => (
       <>
@@ -395,6 +395,8 @@ describe('waiting on what the gardener is in the middle of', { timeout: 30_000 }
     // Its save finished, and it closed, after the garden went out of sight.
     rerender(page(false))
     await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(gardenRepository.lockState()).toBe('unlocked')
+    await act(() => vi.advanceTimersByTimeAsync(14 * 60_000))
     expect(gardenRepository.lockState()).toBe('unlocked')
     await act(() => vi.advanceTimersByTimeAsync(60_000))
     vi.useRealTimers()

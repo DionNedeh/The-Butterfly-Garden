@@ -37,6 +37,11 @@ const WAITING_CHECK_MS = 60_000
  * do a goal being planned on the month or a new name in Settings, which the
  * lock screen says were not kept (`data-lock-loses`, lib/gardenLockActions).
  * A new time chosen in another tab is taken at once.
+ *
+ * It never waits for ever: twice the minutes chosen after the garden went out
+ * of sight (D-5), it locks whatever it is waiting on, so a sighting form left
+ * open still locks. The lock screen then says what it could not keep: each
+ * form names itself, and a file being chosen outside one is named here.
  */
 export function LockWatch() {
   // Opened from the lock screen, which is gone: focus lands on the page's
@@ -64,51 +69,67 @@ export function LockWatch() {
   useEffect(() => {
     /** Whether the garden is out of sight now. */
     let out = false
+    /** When the garden went out of sight, while it is. */
+    let away: number | undefined
     /** When the clock that locks the garden started, while it runs. */
     let since: number | undefined
     let timer: number | undefined
-    /** A file chooser (or the camera) opened from the garden, not yet put away. */
-    let choosing = false
+    /** A file field whose chooser (or the camera) is open, not yet put away. */
+    let choosing: HTMLInputElement | undefined
 
     void loadAutoLock().catch(() => undefined)
 
     /** Whether the gardener is in the middle of something locking would lose. */
-    const waiting = () => choosing || document.querySelector('[data-auto-lock-waits]') !== null
+    const waiting = () => choosing !== undefined || document.querySelector('[data-auto-lock-waits]') !== null
 
-    /** Lock once the minutes chosen have passed since the clock started. */
+    /**
+     * Lock now. A file being chosen is named for the lock screen, unless it
+     * is chosen in a form that names itself (the sighting's photo, say).
+     */
+    const lock = () => {
+      since = undefined
+      away = undefined
+      const chosen = choosing && !choosing.closest('[data-lock-loses]') ? ['the file you were choosing'] : []
+      void lockGarden(false, chosen)
+    }
+
+    /**
+     * Lock once the minutes chosen have passed since the clock started, or,
+     * whatever it waits on, twice the minutes since the garden went out of
+     * sight. While it waits, look again now and then.
+     */
     const check = () => {
       window.clearTimeout(timer)
       timer = undefined
       const minutes = autoLockMinutes()
-      if (since === undefined || minutes === undefined) return
-      const left = since + minutes * 60_000 - Date.now()
-      if (left <= 0) {
-        since = undefined
-        void lockGarden(false)
-      } else if (out) {
-        timer = window.setTimeout(check, left)
+      const now = Date.now()
+      const limit = minutes === undefined || away === undefined ? undefined : away + 2 * minutes * 60_000
+      if (limit !== undefined && now >= limit) {
+        lock()
+      } else if (since === undefined) {
+        if (out) timer = window.setTimeout(hidden, Math.min(WAITING_CHECK_MS, (limit ?? Infinity) - now))
+      } else if (minutes !== undefined && limit !== undefined) {
+        const left = Math.min(since + minutes * 60_000, limit) - now
+        if (left <= 0) lock()
+        else if (out) timer = window.setTimeout(check, left)
       }
     }
     const hidden = () => {
       out = true
-      if (since === undefined) {
-        if (waiting()) {
-          window.clearTimeout(timer)
-          timer = window.setTimeout(hidden, WAITING_CHECK_MS)
-          return
-        }
-        // Started whatever the minutes, so a time chosen meanwhile counts
-        // from when the garden went out of sight.
-        since = Date.now()
-      }
+      away ??= Date.now()
+      // Started whatever the minutes, so a time chosen meanwhile counts from
+      // when the garden went out of sight, or from when nothing held it.
+      if (since === undefined && !waiting()) since = Date.now()
       check()
     }
     const seen = () => {
       out = false
       // Back in the garden, so whatever chooser was open has been put away.
-      choosing = false
+      // Seen in time or not, it is still the time out of sight that counts.
       check()
+      choosing = undefined
       since = undefined
+      away = undefined
     }
     const follow = () => {
       if (document.visibilityState === 'hidden') hidden()
@@ -120,14 +141,14 @@ export function LockWatch() {
     // neither, as focus comes back to the page.
     const putAway = () => {
       if (!choosing) return
-      choosing = false
+      choosing = undefined
       // Still out of sight once it is put away: the clock starts now.
       if (out) hidden()
     }
     const chooser = (event: Event) => {
       const input = event.target
       if (!(input instanceof HTMLInputElement) || input.type !== 'file') return
-      if (event.type === 'click') choosing = true
+      if (event.type === 'click') choosing = input
       else putAway()
     }
 
