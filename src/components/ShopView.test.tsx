@@ -127,9 +127,15 @@ describe('the shop', () => {
   it('previews a piece and closes the preview', async () => {
     const { user } = renderShop(garden(), 'boutique')
     const first = shopItems.find((item) => item.kind === 'cosmetic' && !item.premium)!
+    const thumbnail = card(first.name).querySelector('.outfit-art')
+    expect(thumbnail).toHaveAttribute('data-piece', first.id)
+    expect(card(first.name).querySelector('.sprite-frame')).toBeNull()
     await user.click(screen.getByRole('button', { name: `Preview ${first.name}` }))
     const dialog = screen.getByRole('dialog', { hidden: true })
     expect(dialog).toBeInTheDocument()
+    const worn = dialog.querySelector('.outfit-overlay .outfit-art')
+    expect(worn).toHaveAttribute('data-piece', first.id)
+    expect(worn?.getAttribute('viewBox')).toBe(thumbnail?.getAttribute('viewBox'))
     await user.click(within(dialog).getByRole('button', { hidden: true }))
     expect(screen.queryByRole('dialog', { hidden: true })).toBeNull()
   })

@@ -597,15 +597,15 @@ export function GardenView({
       <div className="garden-quick-links">
         {onCheckIn && (
           <button onClick={onCheckIn}>
-            <Icon name="sun" size={24} /> Check in
+            <span className="miniature sunshine" aria-hidden="true" /> Check in
           </button>
         )}
         <button onClick={onOpenCare}>
-          <Icon name="care" size={24} /> Companions
+          <span className="miniature pair" aria-hidden="true" /> Companions
         </button>
         {onOpenGuide && (
           <button onClick={onOpenGuide}>
-            <Icon name="flower" size={24} /> Field guide
+            <span className="miniature guidebook" aria-hidden="true" /> Field guide
           </button>
         )}
       </div>

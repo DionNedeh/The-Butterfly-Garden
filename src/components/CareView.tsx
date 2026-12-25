@@ -21,6 +21,7 @@ import { goalsToGrowAlongside } from '../lib/growAlongside'
 import { visibleOutfits, type WearLookResult } from '../lib/wardrobe'
 import type { AppState, CreatureStage, FlightPatternId, OutfitPreset, OutfitSlot } from '../types'
 import { CreatureSprite } from './sprites/CreatureSprite'
+import { OutfitArt } from './sprites/OutfitArt'
 import { PettableCreature } from './PettableCreature'
 import { Icon } from './Icons'
 import { NameArrival } from './NameArrival'
@@ -439,11 +440,21 @@ export function CareView({
       </section>
 
       <section className="card" aria-labelledby="wardrobe-title">
-        <div className="section-heading">
+        <div className="section-heading wardrobe-heading">
           <div>
             <p className="eyebrow">Wardrobe</p>
             <h2 id="wardrobe-title">Dress {selected.name}</h2>
           </div>
+          {(state.ownedItemIds.length > 0 || passCosmetics) && (
+            <div className="outfit-stage" aria-hidden="true">
+              <CreatureSprite
+                speciesId={selected.speciesId}
+                stage={selected.stage}
+                size={132}
+                outfit={outfit}
+              />
+            </div>
+          )}
         </div>
         <p className="section-explainer">
           Cosmetics you own can be equipped on any companion. Items only show
@@ -486,7 +497,7 @@ export function CareView({
                           }
                           aria-pressed={isEquipped}
                         >
-                          <Icon name={item.icon} size={20} />
+                          <OutfitArt itemId={item.id} />
                           <span>{item.name}</span>
                           <small>{isEquipped ? 'Wearing — tap to remove' : 'Tap to wear'}</small>
                         </button>
@@ -497,6 +508,7 @@ export function CareView({
                         className="wardrobe-item equipped"
                         onClick={() => onUnequip(selected.id, slot.id)}
                       >
+                        <OutfitArt itemId={equippedId} />
                         <span>{getShopItem(equippedId)?.name ?? 'Item'}</span>
                         <small>Waiting for a fitting stage — tap to unequip</small>
                       </button>

@@ -4,7 +4,18 @@
 }
 .check-in-card .mood-button {
   background: var(--surface);
+  padding-block: .9rem;
+  border-radius: 24px 24px 14px 14px;
+  font-weight: 700;
 }
+.check-in-card .weather {
+  width: 68px;
+  height: 68px;
+}
+.check-in-card .mood-button small {
+  font-weight: 500;
+}
+.check-in-card .unsure-choice { --tint: #b1c196; }
 .check-in-card .mood-button.selected {
   background: var(--accent-soft);
 }
@@ -13,8 +24,8 @@
 .check-in-card .mood-button:nth-child(3) { --tint: #9eb2bc; }
 .check-in-card .mood-button:nth-child(4) { --tint: #efbf67; }
 .check-in-card .mood-button:nth-child(5) { --tint: #ffac45; }
-.check-in-card .mood-button:not(.unsure-choice) {
-  background-image: linear-gradient(color-mix(in srgb, var(--tint) 19%, transparent), transparent);
+.check-in-card .mood-button:not(.selected) {
+  background-image: linear-gradient(color-mix(in srgb, var(--tint) 26%, transparent), transparent 98%);
 }
 .check-in-card .check-in-save {
   width: 100%;
@@ -77,11 +88,11 @@
   .check-in-card .mood-button {
     font-size: .9rem;
     min-height: 98px;
-    grid-template-rows: 46px auto;
+    grid-template-rows: 52px auto;
   }
   .check-in-card .weather {
-    width: 40px;
-    height: 40px;
+    width: 52px;
+    height: 52px;
   }
   /* Keep the poetic descriptions in each accessible name. */
   .check-in-card .mood-button small {

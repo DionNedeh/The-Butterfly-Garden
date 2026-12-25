@@ -1,7 +1,6 @@
 /**
  * How each aura moves, and so the class its art and its layer carry. One
- * table, so the art and the motion cannot drift apart. The aurora ring is
- * the one that holds still.
+ * table, so the art and the motion cannot drift apart.
  */
 const AURA_MOTION: Record<string, AuraMotion> = {
   'clover-motes': 'petals',

@@ -33,7 +33,9 @@ export function FlyingButterfly({
   /** A tap introduces the butterfly (ButterflyCard), where it can be petted. */
   onMeet?: () => void
 }) {
-  const size = preview ? 48 : 96
+  // Give a solitary guide room to show her markings. The flight track
+  // uses the same size as the sprite so turns still clear the frame.
+  const size = preview ? 48 : aloft === 1 ? 116 : 96
   const { travel, heading } = useFlightMotion(
     id,
     pattern,

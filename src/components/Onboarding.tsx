@@ -106,13 +106,16 @@ export function Onboarding({
 
   return (
     <main className="onboarding-shell" data-step={step}>
-      <div className="onboarding-art">
-        <Butterfly
-          speciesId="monarch"
-          label="Marigold, a monarch butterfly"
-          className="marigold"
-          size={180}
-        />
+      <div className="onboarding-art" role="img" aria-label="Marigold, a monarch butterfly">
+        {step > 0 && (
+          <Butterfly
+            speciesId="monarch"
+            label="Marigold"
+            className="marigold"
+            size={180}
+          />
+        )}
+        <span className="sun-motes" aria-hidden="true" />
       </div>
       <section
         className={`onboarding-card ${step === 3 ? 'lesson-card' : ''}`}
@@ -134,6 +137,9 @@ export function Onboarding({
             <h1 id="welcome-title" ref={heading} tabIndex={-1}>
               Welcome to your <em>butterfly garden</em>
             </h1>
+            <div className="welcome-ornament" aria-hidden="true">
+              <Icon name="sun" size={24} />
+            </div>
             <p className="welcome-letter">
               I am Marigold. As you care for yourself, we will grow a living
               sanctuary together. Nothing here wilts when you need time away.
@@ -331,7 +337,7 @@ export function Onboarding({
             </p>
             <div className="lesson-grid">
               <article>
-                <span className="chrysalis small" aria-hidden="true" />
+                <span className="lesson-art larva" aria-hidden="true" />
                 <div>
                   <h2>Four stages of life</h2>
                   <p>
@@ -360,7 +366,7 @@ export function Onboarding({
                 </div>
               </article>
               <article>
-                <span className="lesson-seed" aria-hidden="true">●</span>
+                <span className="lesson-art seedling" aria-hidden="true" />
                 <div>
                   <h2>Seeds and host plants</h2>
                   <p>

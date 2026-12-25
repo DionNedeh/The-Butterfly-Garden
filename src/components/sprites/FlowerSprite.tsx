@@ -109,11 +109,11 @@ function daisyHead(
 
 function leaf(x: number, y: number, angle: number, color: string, length = 16): ReactNode {
   return (
-    <path
-      d={`M${x} ${y} C${x + length * 0.7} ${y - length * 0.45} ${x + length} ${y - length * 0.1} ${x + length} ${y + 2} C${x + length * 0.6} ${y + length * 0.35} ${x + length * 0.2} ${y + length * 0.2} ${x} ${y} Z`}
-      fill={color}
-      transform={`rotate(${angle} ${x} ${y})`}
-    />
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${length / 16})`}>
+      <path d="M0 0Q5-9 19-2Q10 6 0 0Z" fill={color} stroke="#254d2b" strokeWidth=".5" />
+      <path d="M0 0Q5-9 19-2Q7-3 0 0Z" fill="#f8ec77" opacity=".48" />
+      <path d="M1 0Q7-3 17-2M7-1 10 1M5-1 8-4" fill="none" stroke="#ffe693" strokeWidth=".6" />
+    </g>
   )
 }
 
@@ -180,7 +180,16 @@ function bloomFor(visual: PlantVisual, dotsId: string): ReactNode {
     case 'umbel':
       return (
         <g>
-          {/* domed clusters of tiny five-point florets */}
+          {/* Reuse the same five petals in all 33 florets. Two of these
+              umbels open together in the seed tray. */}
+          <defs>
+            <g id={`${dotsId}-floret`}>
+              {[0, 72, 144, 216, 288].map((rot) => (
+                <ellipse key={rot} cx="0" cy="-1.9" rx="1" ry="1.9" fill={bloom} transform={`rotate(${rot})`} />
+              ))}
+              <circle r="0.9" fill={bloomAccent} />
+            </g>
+          </defs>
           {[
             { cx: 50, cy: 26, r: 13 },
             { cx: 32, cy: 42, r: 9 },
@@ -194,14 +203,7 @@ function bloomFor(visual: PlantVisual, dotsId: string): ReactNode {
                 const rr = index % 2 ? cluster.r * 0.55 : cluster.r * 0.95
                 const x = cluster.cx + Math.cos(angle) * rr
                 const y = cluster.cy + Math.sin(angle) * rr * 0.85
-                return (
-                  <g key={index} transform={`translate(${x} ${y})`}>
-                    {[0, 72, 144, 216, 288].map((rot) => (
-                      <ellipse key={rot} cx="0" cy="-1.9" rx="1" ry="1.9" fill={bloom} transform={`rotate(${rot})`} />
-                    ))}
-                    <circle r="0.9" fill={bloomAccent} />
-                  </g>
-                )
+                return <use key={index} href={`#${dotsId}-floret`} x={x} y={y} />
               })}
             </g>
           ))}
@@ -580,22 +582,22 @@ export const FlowerSprite = memo(function FlowerSprite({
 
         {stage === 1 && (
           <>
-            <path d="M50 130 C50 118 50 110 50 104" stroke={visual.foliageDark} strokeWidth="2.6" fill="none" />
-            {leaf(50, 116, -30, visual.foliage, 14)}
-            {leaf(50, 110, 152, visual.foliageDark, 13)}
-            <ellipse cx="50" cy="101" rx="3.4" ry="4.6" fill={visual.foliage} />
+            <path d="M50 130 C50 118 50 110 50 104" stroke="#8dba51" strokeWidth="3.6" fill="none" />
+            {leaf(50, 116, -30, visual.foliage, 20)}
+            {leaf(50, 110, 152, visual.foliageDark, 19)}
+            <ellipse cx="50" cy="101" rx="4.2" ry="5.5" fill={visual.foliage} />
           </>
         )}
 
         {stage === 2 && (
           <>
-            <path d="M50 130 C50 106 50 88 50 72" stroke={visual.foliageDark} strokeWidth="3" fill="none" />
+            <path d="M50 130 C50 106 50 88 50 72" stroke="#8dba51" strokeWidth="3.6" fill="none" />
             {leaf(50, 116, -26, visual.foliage, 18)}
             {leaf(50, 106, 150, visual.foliageDark, 17)}
             {leaf(50, 94, -18, visual.foliage, 15)}
             {/* closed bud showing a hint of bloom color */}
-            <path d="M50 72 C44 66 45 56 50 52 C55 56 56 66 50 72 Z" fill={visual.foliage} stroke={visual.foliageDark} strokeWidth="1.4" />
-            <path d="M50 56 C48 60 48 64 50 68 C52 64 52 60 50 56 Z" fill={visual.bloom} />
+            <path d="M50 73 C38 65 43 56 50 49 C58 55 61 67 50 73 Z" fill={visual.foliage} stroke={visual.foliageDark} strokeWidth="1.4" />
+            <path d="M50 51 Q42 61 50 67 Q58 61 50 51Z" fill={visual.bloom} />
           </>
         )}
 
@@ -603,7 +605,7 @@ export const FlowerSprite = memo(function FlowerSprite({
           <>
             {!fullHeight && !isLow && (
               <g>
-                <path d="M50 130 C50 106 50 88 50 66" stroke={visual.foliageDark} strokeWidth="3.2" fill="none" />
+                <path d="M50 130 C50 106 50 88 50 66" stroke="#8dba51" strokeWidth="3.6" fill="none" />
                 {leaf(50, 118, -24, visual.foliage, 19)}
                 {leaf(50, 108, 150, visual.foliageDark, 18)}
                 {leaf(50, 96, -14, visual.foliage, 16)}

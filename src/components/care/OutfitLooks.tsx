@@ -6,6 +6,7 @@ import { listed } from '../../lib/plural'
 import type { WearLookResult } from '../../lib/wardrobe'
 import type { CreatureInstance, OutfitPreset } from '../../types'
 import type { UndoOffer } from '../UndoToast'
+import { OutfitArt } from '../sprites/OutfitArt'
 import { describeLookWorn } from './lookMessage'
 
 /** The pieces of a look, by name, in the wardrobe's slot order. */
@@ -249,6 +250,12 @@ export function OutfitLooks({
               ) : (
                 <>
                   <div className="look-copy">
+                    <div className="look-pieces">
+                      {outfitSlots.map(({ id }) => {
+                        const piece = preset.outfit[id]
+                        return piece && <OutfitArt key={id} itemId={piece} />
+                      })}
+                    </div>
                     <strong className="look-name" tabIndex={-1}>
                       {preset.name}
                     </strong>

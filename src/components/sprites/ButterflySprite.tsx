@@ -1,8 +1,9 @@
 import { memo, useId, type ReactNode } from 'react'
+import thorax from '../../assets/thorax.svg?no-inline'
 import monarchWing from '../../assets/monarch-wing.svg?no-inline'
 import { getSpecies } from '../../lib/progression'
 import type { ButterflyWingShape, OutfitSlot } from '../../types'
-import { OutfitLayers, type OutfitAnchor } from './OutfitOverlay'
+import { AuraLayer, OutfitOverlay, type OutfitAnchor } from './OutfitOverlay'
 import { SpriteFrame, SpriteLayer } from './SpriteFrame'
 
 /**
@@ -422,11 +423,14 @@ function wingMarkings(
 const VIEW_BOX = '0 0 120 110'
 
 const BUTTERFLY_ANCHOR: OutfitAnchor = {
+  stage: 'butterfly',
   headX: 60,
-  headY: 31,
+  headY: 30,
   bodyX: 60,
-  bodyY: 52,
-  scale: 1,
+  bodyY: 41,
+  orbitX: 60,
+  orbitY: 53,
+  orbitScale: 1,
 }
 
 /**
@@ -462,6 +466,7 @@ export const ButterflySprite = memo(function ButterflySprite({
   // copy comes first in the document.
   const clipId = `wingclip-${uid}`
   const glowId = `morphoglow-${uid}`
+  const silkId = `silk-${uid}`
   const wingId = `wing-${uid}`
   const clip = `url(#${clipId})`
   const isClear = definition?.wingShape === 'clear'
@@ -484,6 +489,12 @@ export const ButterflySprite = memo(function ButterflySprite({
           <radialGradient id={glowId} cx="40%" cy="40%" r="70%">
             <stop offset="0%" stopColor="#9adcff" />
             <stop offset="100%" stopColor="#168bd2" />
+          </radialGradient>
+          <radialGradient id={silkId} cx=".62" cy=".48" r=".6">
+            <stop stopColor="#251015" stopOpacity=".52" />
+            <stop offset=".5" stopColor="#fff1aa" stopOpacity=".2" />
+            <stop offset=".84" stopColor="#330e22" stopOpacity=".16" />
+            <stop offset="1" stopColor="#301524" stopOpacity=".54" />
           </radialGradient>
           {/* The wing is described once and mirrored, rather than building the
               whole marking layer twice for every butterfly on screen. */}
@@ -518,6 +529,12 @@ export const ButterflySprite = memo(function ButterflySprite({
                   opacity={isClear ? 0.15 : 0.34}
                 />
                 {wingMarkings(pattern, secondary, clip, `url(#${glowId})`)}
+                <g clipPath={clip} opacity={isClear ? .25 : 1}>
+                  <rect width="60" height="110" fill={`url(#${silkId})`} />
+                  <path d="M10 20 17 36 25 42 37 46 M20 75 Q30 96 44 78"
+                    fill="none" stroke="#fff4ce" strokeWidth="1.8" strokeDasharray="1 4"
+                    strokeLinecap="round" opacity=".64" />
+                </g>
               </>
             )}
           </g>
@@ -532,31 +549,16 @@ export const ButterflySprite = memo(function ButterflySprite({
         </g>
       </SpriteLayer>
 
-      <SpriteLayer viewBox={VIEW_BOX}>
-        <g className="butterfly-body-group">
-          <ellipse cx="60" cy="58" rx="4.6" ry="20" fill="#3b3128" />
-          <ellipse cx="60" cy="44" rx="5.2" ry="7" fill="#4a3d31" />
-          <circle cx="60" cy="34" r="5.4" fill="#3b3128" />
-          <circle cx="57.8" cy="32.5" r="1.1" fill="#f3ecdd" />
-          <circle cx="62.2" cy="32.5" r="1.1" fill="#f3ecdd" />
-          {/* segment lines */}
-          {[52, 58, 64, 70].map((y) => (
-            <path key={y} d={`M56 ${y} Q60 ${y + 2} 64 ${y}`} stroke="#251f19" strokeWidth="0.9" fill="none" />
-          ))}
-          <path d="M57 30 C52 20 46 16 42 15" stroke="#3b3128" strokeWidth="1.6" fill="none" />
-          <path d="M63 30 C68 20 74 16 78 15" stroke="#3b3128" strokeWidth="1.6" fill="none" />
-          <circle cx="42" cy="15" r="1.8" fill="#3b3128" />
-          <circle cx="78" cy="15" r="1.8" fill="#3b3128" />
-        </g>
-      </SpriteLayer>
-
+      {/* Let petals pass over the wings but behind the antennae and face. */}
       {outfit && (
-        <OutfitLayers
-          viewBox={VIEW_BOX}
-          outfit={outfit}
-          anchor={BUTTERFLY_ANCHOR}
-        />
+        <AuraLayer viewBox={VIEW_BOX} outfit={outfit} anchor={BUTTERFLY_ANCHOR} />
       )}
+      <SpriteLayer viewBox={VIEW_BOX}>
+        <image href={thorax} width="120" height="110" />
+        {(outfit?.headwear || outfit?.accessory) && (
+          <OutfitOverlay outfit={outfit} anchor={BUTTERFLY_ANCHOR} layer="attached" />
+        )}
+      </SpriteLayer>
     </SpriteFrame>
   )
 })

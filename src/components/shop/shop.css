@@ -252,18 +252,127 @@
 
 /* The supplies share one illustrated sheet used only by the shop. */
 .supply-art {
-  width: 94px;
-  height: 94px;
-  background: url('../../assets/supplies.svg') left center / 600% 100% no-repeat;
+  width: 120px;
+  height: 120px;
+  background: url('../../assets/satchel.webp') left top / 300% 200% no-repeat;
   filter: drop-shadow(0 6px 4px #291d101f);
 }
-[data-supply="berry-treat"] { background-position-x: 20%; }
-[data-supply="spring-water"] { background-position-x: 40%; }
-[data-supply="bath-dew"] { background-position-x: 60%; }
-[data-supply="nectar-drop"] { background-position-x: 80%; }
-[data-supply="fruit-slice"] { background-position-x: 100%; }
+[data-supply="berry-treat"] { background-position-x: 50%; }
+[data-supply="spring-water"] { background-position-x: 100%; }
+[data-supply="bath-dew"] { background-position: 0 100%; }
+[data-supply="nectar-drop"] { background-position: 50% 100%; }
+[data-supply="fruit-slice"] { background-position: 100% 100%; }
+
+/* One still painting per card. Tapping anywhere on the illustration
+   opens the animated fitting, including the selected life stage. */
+.outfit-display {
+  padding: 23px 0 44px;
+}
+.outfit-display::after {
+  content: none;
+}
+.outfit-display .outfit-art {
+  width: 122px;
+  height: 122px;
+}
+.outfit-display[data-slot="aura"] {
+  background: radial-gradient(ellipse at center, #446465, #1f3848);
+}
+.outfit-display[data-slot="aura"] .item-tag {
+  color: #f6efd9;
+}
+.preview-button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  background: transparent;
+  padding: 0 0 9px;
+  border: 0;
+  border-radius: inherit;
+}
+.preview-button:focus-visible {
+  outline: 3px solid var(--bronze);
+  outline-offset: -4px;
+}
+.outfit-display[data-slot="aura"] .preview-button:focus-visible {
+  outline-color: #f6efd9;
+}
+.preview-button span {
+  border-radius: 99px;
+  padding: .35rem 1rem;
+  background: #fffdf4;
+  color: #35533b;
+  border: 1px solid #ced7c2;
+  font-size: .78rem;
+  font-weight: 800;
+}
+.preview-button:is(:hover, :focus-visible) span {
+  background: #24523e;
+  border-color: #fffdf4;
+  color: white;
+}
+.outfit-dialog {
+  width: min(480px, calc(100% - 2rem));
+}
+.outfit-dialog .outfit-stage {
+  margin-top: 1rem;
+}
+.outfit-dialog .outfit-stage .sprite-frame {
+  max-width: 36svh;
+}
+.outfit-dialog .dialog-heading h2,
+.outfit-dialog p {
+  margin-bottom: 0;
+}
+.outfit-dialog select {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.outfit-detail {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.outfit-detail .outfit-art {
+  flex: none;
+  width: 68px;
+  height: 68px;
+}
+@media (max-width: 620px) {
+  .outfit-display .outfit-art {
+    width: 100px;
+    height: 100px;
+  }
+  .outfit-dialog .dialog-heading {
+    gap: .5rem;
+  }
+  .outfit-dialog .dialog-heading h2 {
+    font-size: 1.45rem;
+  }
+  .outfit-detail {
+    gap: .75rem;
+  }
+}
+@media (max-height: 700px) {
+  .outfit-dialog .outfit-stage {
+    padding: .5rem;
+    margin-top: .5rem;
+  }
+  .outfit-dialog .outfit-stage .sprite-frame {
+    max-width: 31svh;
+  }
+  .outfit-detail {
+    margin-block: .6rem;
+  }
+  .outfit-detail .outfit-art {
+    width: 52px;
+    height: 52px;
+  }
+}
 .shop-view .shop-tabs .active {
-  background: var(--button);
+  background: var(--pressed);
   color: var(--on-button);
   border-color: transparent;
 }
@@ -299,13 +408,18 @@
     padding-inline: 12px;
   }
   .supply-art {
-    width: 80px;
-    height: 80px;
+    width: 96px;
+    height: 96px;
   }
 }
 /* Keep all three 44px targets together. When two cards no longer fit,
    move the supply drawing beside its description and controls. */
 @media (max-width: 385px) {
+  .shop-view .supply-art {
+    width: min(100%, 96px);
+    height: auto;
+    aspect-ratio: 1;
+  }
   .shop-view .boutique-grid {
     grid-template-columns: minmax(0, 1fr);
   }
