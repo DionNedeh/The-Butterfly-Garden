@@ -221,6 +221,20 @@ async function main() {
 
   // 2. Through the onboarding to the garden, as e2e/android.spec.ts does.
   await page.tapButton('Enter the garden', 'What shall we call this place?')
+  await poll('the editable garden name', () =>
+    page.evaluate(`(() => {
+      const input = document.querySelector('form input[required]')
+      if (!input || input.readOnly || input.disabled) return false
+      if (input.value !== ${JSON.stringify(GARDEN_NAME)}) return false
+      input.scrollIntoView({ block: 'nearest' })
+      const { x, y, width, height } = input.getBoundingClientRect()
+      return document.elementFromPoint(x + width / 2, y + height / 2) === input
+    })()`),
+  )
+  // On the emulator the first native frame of this form has taken over
+  // 3.5 seconds, even after WebView reported the new layout. Give Android
+  // time to present it before asking SurfaceFlinger for a screenshot.
+  await sleep(4_000)
   screenshot('02-name-the-garden')
   await page.tapButton('Meet your garden guide')
   await page.tapButton('Skip for now', 'Here is how your sanctuary grows')
