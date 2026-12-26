@@ -265,7 +265,11 @@ try {
 
 let log = (await stopLogcat?.()) ?? ''
 try {
-  log = adb('logcat', '-d', '-v', 'threadtime')
+  // Unlike an APK install, a log dump should never wait for a new device.
+  log = execFileSync('adb', ['logcat', '-d', '-v', 'threadtime'], {
+    ...adbOptions,
+    timeout: 10_000,
+  })
 } catch (error) {
   problems.push(`Could not read final device log: ${error.message}`)
 }

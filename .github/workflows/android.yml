@@ -121,9 +121,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          # Use software GLES for this headless WebView test. With the default
-          # graphics settings the emulator disappeared before the first capture.
-          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
+          # The emulator disappeared before the first capture with SwiftShader,
+          # even with Vulkan off. Use Mesa software rendering on this runner.
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
           script: node scripts/android-smoke-test.mjs apk/app-debug.apk smoke-test
       - name: Upload screenshots and log
         if: always()
