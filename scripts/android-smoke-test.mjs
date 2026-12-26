@@ -16,9 +16,10 @@
 // - the page asks for anything from the network: the garden runs entirely
 //   from the APK, so every request must stay on Capacitor's own origin;
 // - the garden is gone after the back gesture or a cold restart.
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { connectDevTools } from './android-devtools.mjs'
 
 const [apk, outDir] = process.argv.slice(2)
 if (!apk || !outDir) {
@@ -38,9 +39,26 @@ mkdirSync(outDir, { recursive: true })
 const problems = []
 const consoleErrors = []
 const offDeviceRequests = new Set()
+const adbOptions = { encoding: 'utf8', maxBuffer: 64 << 20 }
+let stopLogcat
 
 function adb(...args) {
-  return execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 << 20 })
+  return execFileSync('adb', args, { ...adbOptions, timeout: 90_000 })
+}
+
+// Keep a host-side copy in case the whole emulator goes away before logcat -d.
+function followLogcat() {
+  const { promise, resolve } = Promise.withResolvers()
+  const child = execFile(
+    'adb',
+    ['logcat', '-v', 'threadtime'],
+    adbOptions,
+    (_error, stdout) => resolve(stdout),
+  )
+  return () => {
+    child.kill()
+    return promise
+  }
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -58,6 +76,7 @@ async function poll(what, check, timeoutMs = 60_000, everyMs = 1_000) {
 function screenshot(name) {
   const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], {
     maxBuffer: 64 << 20,
+    timeout: 15_000,
   })
   writeFileSync(join(outDir, `${name}.png`), png)
   console.log(`Saved ${name}.png`)
@@ -91,7 +110,9 @@ async function connectToPage() {
     'the garden page to load',
     async () => {
       try {
-        const response = await fetch(`http://127.0.0.1:${DEVTOOLS_PORT}/json`)
+        const response = await fetch(`http://127.0.0.1:${DEVTOOLS_PORT}/json`, {
+          signal: AbortSignal.timeout(5_000),
+        })
         const targets = await response.json()
         return targets.find(
           (t) => t.type === 'page' && t.url.startsWith(APP_ORIGIN),
@@ -103,20 +124,9 @@ async function connectToPage() {
     60_000,
   )
 
+  console.log(`Connecting to WebView in app process ${pid}`)
   const ws = new WebSocket(target.webSocketDebuggerUrl)
-  await new Promise((resolve, reject) => {
-    ws.addEventListener('open', resolve, { once: true })
-    ws.addEventListener('error', reject, { once: true })
-  })
-  let nextId = 1
-  const pending = new Map()
-  ws.addEventListener('message', ({ data }) => {
-    const message = JSON.parse(data)
-    if (message.id && pending.has(message.id)) {
-      pending.get(message.id)(message)
-      pending.delete(message.id)
-      return
-    }
+  const send = await connectDevTools(ws, (message) => {
     if (message.method === 'Runtime.exceptionThrown') {
       const { exceptionDetails } = message.params
       problems.push(
@@ -138,18 +148,9 @@ async function connectToPage() {
       }
     }
   })
-  const send = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const id = nextId++
-      pending.set(id, (message) =>
-        message.error
-          ? reject(new Error(`${method}: ${message.error.message}`))
-          : resolve(message.result),
-      )
-      ws.send(JSON.stringify({ id, method, params }))
-    })
   await send('Runtime.enable')
   await send('Network.enable')
+  console.log('WebView runtime and network monitoring active')
 
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', {
@@ -170,7 +171,7 @@ async function connectToPage() {
         `[...document.querySelectorAll('h1,h2,h3')].some((h) => h.textContent.includes(${JSON.stringify(text)}))`,
       ),
     /** Taps the visible button whose text starts with `label`. */
-    async tapButton(label) {
+    async tapButton(label, nextHeading) {
       await poll(`the "${label}" button`, () =>
         evaluate(`(() => {
           const button = [...document.querySelectorAll('button')].find(
@@ -184,6 +185,14 @@ async function connectToPage() {
         })()`),
       )
       console.log(`Tapped "${label}"`)
+      if (nextHeading) {
+        await poll(`the "${nextHeading}" screen`, () => this.hasHeading(nextHeading))
+        // WebView can update its DOM while Android is still displaying the
+        // previous screen. Allow a paint before the capture's settling delay.
+        await evaluate(`new Promise(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))
+        })`)
+      }
       await sleep(1_500)
     },
   }
@@ -193,8 +202,10 @@ async function main() {
   console.log(`Installing ${apk}`)
   adb('install', '-r', apk)
   adb('logcat', '-c')
+  stopLogcat = followLogcat()
 
   // 1. First launch: the welcome screen.
+  console.log('Launching the app and waiting for the welcome screen')
   adb('shell', 'am', 'start', '-W', '-n', ACTIVITY)
   let page = await connectToPage()
   await poll('the welcome screen', () =>
@@ -209,10 +220,24 @@ async function main() {
   screenshot('01-welcome')
 
   // 2. Through the onboarding to the garden, as e2e/android.spec.ts does.
-  await page.tapButton('Enter the garden')
+  await page.tapButton('Enter the garden', 'What shall we call this place?')
+  await poll('the editable garden name', () =>
+    page.evaluate(`(() => {
+      const input = document.querySelector('form input[required]')
+      if (!input || input.readOnly || input.disabled) return false
+      if (input.value !== ${JSON.stringify(GARDEN_NAME)}) return false
+      input.scrollIntoView({ block: 'nearest' })
+      const { x, y, width, height } = input.getBoundingClientRect()
+      return document.elementFromPoint(x + width / 2, y + height / 2) === input
+    })()`),
+  )
+  // On the emulator the first native frame of this form has taken over
+  // 3.5 seconds, even after WebView reported the new layout. Give Android
+  // time to present it before asking SurfaceFlinger for a screenshot.
+  await sleep(4_000)
   screenshot('02-name-the-garden')
   await page.tapButton('Meet your garden guide')
-  await page.tapButton('Skip for now')
+  await page.tapButton('Skip for now', 'Here is how your sanctuary grows')
   screenshot('03-first-seeds')
   await page.tapButton('Plant my first seeds')
   await poll('the garden', () => page.hasHeading(GARDEN_NAME), 30_000)
@@ -260,7 +285,16 @@ try {
   }
 }
 
-const log = adb('logcat', '-d', '-v', 'threadtime')
+let log = (await stopLogcat?.()) ?? ''
+try {
+  // Unlike an APK install, a log dump should never wait for a new device.
+  log = execFileSync('adb', ['logcat', '-d', '-v', 'threadtime'], {
+    ...adbOptions,
+    timeout: 10_000,
+  })
+} catch (error) {
+  problems.push(`Could not read final device log: ${error.message}`)
+}
 writeFileSync(join(outDir, 'logcat.txt'), log)
 if (log.includes(`Process: ${PACKAGE}, PID`)) {
   problems.push('The app crashed: see FATAL EXCEPTION in logcat.txt.')
