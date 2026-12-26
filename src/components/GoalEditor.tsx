@@ -144,6 +144,9 @@ export function GoalEditor({
       // unless its words are a draft (onEdit), as they are on Today: then
       // no lock loses them, so none need wait.
       data-auto-lock-waits={onEdit ? undefined : ''}
+      // Waited on for twice the auto-lock's time at most, and not at all by
+      // "Lock now": the lock screen then says it was lost.
+      data-lock-loses={onEdit ? undefined : 'the change you were making to a goal'}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation()

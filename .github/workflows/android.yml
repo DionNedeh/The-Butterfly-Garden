@@ -65,7 +65,9 @@ jobs:
         run: npx cap sync android
       - name: Lint, unit-test and build
         working-directory: android
-        run: ./gradlew lintRelease testReleaseUnitTest assembleDebug bundleRelease
+        # Every deprecation is printed where it comes from, not summed up in
+        # one line, so a new one in build.gradle is seen on its own PR.
+        run: ./gradlew --warning-mode all lintRelease testReleaseUnitTest assembleDebug bundleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

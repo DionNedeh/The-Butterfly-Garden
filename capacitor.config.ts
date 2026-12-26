@@ -18,6 +18,16 @@ const config: CapacitorConfig = {
   android: {
     // Plain-http subresources are never needed; keep them blocked.
     allowMixedContent: false,
+    // The bundle's build target is Chrome 111 (Vite's default, "baseline
+    // widely available"), so an older WebView cannot run it. Below this,
+    // Capacitor shows server.errorPath instead of a blank or broken garden.
+    minWebViewVersion: 111,
+  },
+  server: {
+    // A plain page asking for a WebView update (src/android/webview-update.html,
+    // emitted only into the Android build by vite.config.ts). Shown below
+    // minWebViewVersion and whenever the garden itself fails to load.
+    errorPath: 'webview-update.html',
   },
   plugins: {
     SystemBars: {

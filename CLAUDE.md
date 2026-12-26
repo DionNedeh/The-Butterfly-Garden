@@ -11,14 +11,20 @@ cannot be reused. Restart the branch from `main`, push, and open a **new** PR.
 
 ## Verifying a change
 
-Run all four before pushing:
+Run all six before pushing:
 
 ```
 npm run typecheck     # tsc -b, includes the e2e tsconfig
 npm run lint          # eslint
+npm run knip          # unused files, exports and dependencies
 npm test              # vitest, unit + component, with coverage floors
 npm run test:e2e      # playwright: desktop, mobile, and the Android bundle
+npm run build && npm run budgets   # the web build's first-load budget
 ```
+
+A change that can reach the Android app's first load also needs its own
+budget: `npm run build:android && node scripts/check-budgets.mjs --dist
+dist-android`. CI runs both.
 
 `npm test` fails if coverage drops below the floors in `vite.config.ts`, so
 new code needs its tests in the same change. CI's `browsers` job also runs the
