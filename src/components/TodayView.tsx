@@ -448,7 +448,7 @@ export function TodayView({
             aria-pressed={mood === 'unsure'}
             onClick={() => setMood('unsure')}
           >
-            <span className="weather weather-unsure" aria-hidden="true">?</span>
+            <span className="weather weather-unsure" aria-hidden="true" />
             <strong>Not sure today</strong>
           </button>
         </div>

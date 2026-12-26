@@ -1,16 +1,23 @@
 /* The garden shares a warm paper and a night palette across views. */
 :root {
-  --surface: #fffef9;
+  --surface: #fffdf5;
+  --cream: #fbf6e9;
+  --trim: #cda360;
+  --tint: #ffe2a1;
+  --pressed: linear-gradient(135deg, #2e6c50, #124538);
   --surface-soft: #f0f2e7;
-  --edge: #dfe3d5;
+  --edge: #e5d9be;
   --accent-soft: #e2eddf;
   --text-soft: #4f6158;
-  --bronze: #805b22;
+  --bronze: #80521a;
   --button: #21543f;
   --on-button: #fffef5;
 }
 .theme-night {
-  --surface: #112937;
+  --surface: #102938;
+  --trim: #ba9b60;
+  --tint: #2d536a;
+  --pressed: linear-gradient(135deg, #b8e7c8, #87c9b1);
   --surface-soft: #193544;
   --edge: #324e5a;
   --accent-soft: #21473f;
@@ -22,12 +29,32 @@
 .app-shell {
   background: var(--cream);
 }
+.app-shell::before {
+  content: '';
+  position: absolute;
+  inset: 74px 0 auto;
+  z-index: -1;
+  height: min(72vw, 64rem);
+  background: url('./assets/orchard-paper.webp') top center / 100% auto no-repeat;
+  mask-image: linear-gradient(black 66%, transparent 87%);
+  pointer-events: none;
+}
+.app-shell.theme-night::before {
+  background-image: url('./assets/midnight-paper.webp');
+}
+@media (max-width: 620px) {
+  .app-shell::before {
+    inset-block-start: calc(62px + env(safe-area-inset-top));
+    opacity: .58;
+    mask-image: linear-gradient(black, transparent 38%);
+  }
+}
 .app-shell .app-header {
   min-height: 76px;
   padding-inline: clamp(1rem, 2.5vw, 3rem);
   background: var(--surface);
   border-bottom: 1px solid var(--edge);
-  box-shadow: 0 4px 20px #14332408;
+  box-shadow: 0 4px 18px #4938230a, inset 0 -3px var(--surface), inset 0 -4px var(--edge);
 }
 .app-header nav {
   gap: .12rem;
@@ -43,7 +70,7 @@
   background: var(--surface-soft);
 }
 .app-shell .app-header nav button.active {
-  background: var(--button);
+  background: var(--pressed);
   color: var(--on-button);
 }
 .brand {
@@ -54,6 +81,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--trim);
 }
 .brand strong {
   color: var(--forest-dark);
@@ -66,6 +94,7 @@
   padding: .4rem .65rem;
   font-size: .86rem;
   font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px #b189441f, inset 0 2px 4px #fff2;
 }
 .header-actions strong {
   font-size: inherit;
@@ -101,21 +130,14 @@ main#main-content {
 .view {
   animation: none;
 }
-/* On each everyday page a different miniature from the gallery meets
-   the margin. The paper behind the words stays opaque in both themes. */
-.today-view { --painting: url('./assets/thumb-cloud-garden.webp'); }
-.journal-view { --painting: url('./assets/thumb-rain-kissed-pond.webp'); }
-.care-view { --painting: url('./assets/thumb-woodland-brook.webp'); }
-.shop-view { --painting: url('./assets/thumb-secret-conservatory.webp'); }
-.guide-view { --painting: url('./assets/thumb-cottage-bloom.webp'); }
-.settings-view { --painting: url('./assets/thumb-sunlit-meadow.webp'); }
-.flight-patterns-view { --painting: url('./assets/thumb-cloud-garden.webp'); }
-.theme-night :is(.today-view, .flight-patterns-view) { --painting: url('./assets/thumb-cloud-garden-night.webp'); }
-.theme-night .journal-view { --painting: url('./assets/thumb-rain-kissed-pond-night.webp'); }
-.theme-night .care-view { --painting: url('./assets/thumb-woodland-brook-night.webp'); }
-.theme-night .shop-view { --painting: url('./assets/thumb-secret-conservatory-night.webp'); }
-.theme-night .guide-view { --painting: url('./assets/thumb-cottage-bloom-night.webp'); }
-.theme-night .settings-view { --painting: url('./assets/thumb-sunlit-meadow-night.webp'); }
+/* Each page has a miniature from the same botanical plate. */
+.today-view, .sunshine { --spot: 0 0; }
+.flight-patterns-view, .pair { --spot: 50% 0; }
+.guide-view, .guidebook { --spot: 100% 0; }
+.journal-view { --spot: 0 50%; }
+.care-view { --spot: 50% 50%; }
+.shop-view { --spot: 100% 50%; }
+.settings-view { --spot: 0 100%; }
 
 .page-header.illustrated > div:first-child {
   position: relative;
@@ -123,21 +145,27 @@ main#main-content {
   flex: 1 1 auto;
   max-width: none;
   width: 100%;
-  padding: 1.6rem 32% 1.6rem 1.8rem;
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  padding: 1.6rem 31% 1.6rem 2rem;
+  background: linear-gradient(100deg, var(--surface) 48%, color-mix(in srgb, var(--tint) 40%, var(--surface)));
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--edge);
+}
+.page-header.illustrated > div:first-child::after,
+.miniature {
+  background: url('./assets/keepsakes.webp') var(--spot) / 300% no-repeat;
+  mask-image: radial-gradient(ellipse, black 54%, transparent 72%);
+  pointer-events: none;
 }
 .page-header.illustrated > div:first-child::after {
   content: '';
   position: absolute;
-  inset: 0 0 0 auto;
-  width: min(52%, 30rem);
+  width: min(24%, 9rem);
+  aspect-ratio: 1;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: -1;
-  border-radius: inherit;
-  background: var(--painting, none) right center / cover;
-  mask-image: linear-gradient(90deg, transparent, #0002 42%, #000 85%);
-  pointer-events: none;
 }
 .page-header {
   margin: 0 0 1.5rem;
@@ -199,9 +227,9 @@ h3 {
   gap: .5rem;
 }
 .primary-button {
-  background: var(--button);
+  background: var(--pressed);
   color: var(--on-button);
-  box-shadow: inset 0 1px #ffffff30, 0 4px 10px -4px #15453055;
+  box-shadow: inset 0 0 0 1px #14352b26, inset 0 2px 0 #ffffff30, 0 5px 14px -6px #14382a66;
 }
 .primary-button:hover:not(:disabled) {
   background: var(--forest-dark);
@@ -259,23 +287,8 @@ textarea:focus {
   position: relative;
   text-align: center;
   padding: .25rem 0 1.25rem;
+  text-shadow: 0 1px 4px var(--cream), 0 0 12px var(--cream);
   overflow-wrap: anywhere;
-}
-.garden-heading::before,
-.garden-heading::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: min(16%, 9rem);
-  pointer-events: none;
-  mask: url('./assets/sprig.svg?no-inline') bottom left / contain no-repeat;
-  background: var(--bronze);
-  opacity: .3;
-  z-index: -1;
-}
-.garden-heading::after {
-  inset: 0 0 0 auto;
-  transform: scaleX(-1);
 }
 .garden-heading .eyebrow {
   display: flex;
@@ -286,10 +299,9 @@ textarea:focus {
 .garden-heading .eyebrow::before,
 .garden-heading .eyebrow::after {
   content: '';
-  width: min(3rem, 8vw);
+  width: min(5rem, 8vw);
   height: 1px;
-  background: var(--bronze);
-  opacity: .48;
+  background: linear-gradient(90deg, transparent, var(--trim), transparent);
 }
 .garden-heading h1 {
   font-size: clamp(2.15rem, 5vw, 3.8rem);
@@ -312,10 +324,13 @@ textarea:focus {
   background-size: cover;
   border-radius: 26px 26px 0 0;
 }
+.garden-hero.backdrop-sunlit-meadow {
+  background-position: 59% 18%;
+}
 .garden-hero::before {
   z-index: 1;
-  background: linear-gradient(180deg, transparent 72%, #13321c40);
-  box-shadow: inset 0 0 0 1px #47360f30;
+  background: linear-gradient(180deg, transparent 75%, #082a20a6);
+  box-shadow: inset 0 0 0 1px #47360f30, inset 0 0 0 5px #27210824, inset 0 0 0 6px #ffeaade0;
   border-radius: inherit;
 }
 .garden-stats {
@@ -326,9 +341,9 @@ textarea:focus {
   border: 1px solid var(--edge);
   border-top: none;
   border-radius: 0 0 26px 26px;
-  background: var(--surface);
+  background: linear-gradient(var(--surface), color-mix(in srgb, var(--tint) 19%, var(--surface)));
   padding: 1rem 1.4rem;
-  box-shadow: 0 12px 30px -18px #16331540;
+  box-shadow: inset 0 2px 0 var(--trim), 0 12px 30px -18px #16331540;
 }
 .garden-stats > div {
   display: grid;
@@ -368,25 +383,25 @@ textarea:focus {
   justify-content: center;
   gap: .7rem;
   min-height: 66px;
-  padding: .6rem;
-  background: var(--surface);
+  padding: .45rem;
   border: 1px solid var(--edge);
   border-radius: 18px;
-  font-size: .96rem;
-  font-weight: 770;
+  font: 520 1.2rem var(--font-display);
+  box-shadow: 0 5px 13px -7px #583f2338;
+  background: var(--surface);
+  background: linear-gradient(125deg, color-mix(in srgb, var(--wash) 22%, var(--surface)), var(--surface) 86%);
   color: var(--forest-dark);
 }
 .garden-quick-links button:hover {
   border-color: var(--forest);
 }
-.garden-quick-links svg {
-  color: var(--bronze);
-}
-.garden-quick-links button:nth-child(2) svg {
-  color: var(--coral);
-}
-.garden-quick-links button:last-child svg {
-  color: var(--forest);
+.garden-quick-links button:has(.sunshine) { --wash: #ffc65b; }
+.garden-quick-links button:has(.pair) { --wash: #ff9471; }
+.garden-quick-links button:has(.guidebook) { --wash: #9dcd99; }
+.miniature {
+  width: 64px;
+  aspect-ratio: 1;
+  flex: none;
 }
 .garden-plants {
   z-index: 7;
@@ -602,19 +617,6 @@ textarea:focus {
   text-transform: uppercase;
   letter-spacing: 0.13em;
   color: #52644b;
-}
-.preview-button {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: #fffdf4e8;
-  color: #35533b;
-  border: 1px solid #ced7c2;
-  border-radius: 99px;
-  min-height: 34px;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.72rem;
-  z-index: 1;
 }
 .item-copy {
   padding: 1.2rem;
@@ -873,20 +875,43 @@ textarea:focus {
 }
 .outfit-stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 2rem;
+  padding: 1rem;
   border-radius: 18px;
-  background: var(--surface-soft);
-  margin: 1rem 0;
+  background: var(--surface-soft) url('./assets/orchard-paper.webp') center / 100% 100%;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.theme-night .outfit-stage {
+  background-image: url('./assets/midnight-paper.webp');
+}
+.outfit-stage .sprite-frame {
+  width: min(100%, var(--sprite-w));
+  height: auto;
+  aspect-ratio: 120 / 110;
+}
+/* Balance the upturned leaves above the chrysalis with the space below it. */
+.outfit-stage .chrysalis-sprite {
+  translate: 0 7%;
+}
+.outfit-stage .butterfly-sprite.flapping .wing {
+  --fold: 30deg;
+  animation-duration: 2.4s;
+}
+.outfit-stage .butterfly-sprite.flapping .wing-right {
+  --fold: -30deg;
+}
+.calm-motion .outfit-stage .butterfly-sprite.flapping .wing {
+  animation-duration: 4.8s;
 }
 .aura-motion-rainbow {
   animation: ribbon-breathe 4s ease-in-out infinite;
 }
-/* Three viewBox units of a 120-wide sprite. */
+/* Sway from the pinned end so the trail never pulls away from the tail. */
 @keyframes ribbon-breathe {
   50% {
     opacity: 0.6;
-    transform: translateX(-2.5%);
+    transform: rotate(-6deg) scaleX(.96);
   }
 }
 
@@ -1062,7 +1087,8 @@ textarea:focus {
   }
   .bottom-nav button.active svg {
     color: var(--on-button);
-    background: var(--button);
+    background: var(--pressed);
+    box-shadow: 0 3px 7px -4px #253f34aa;
   }
   .bottom-nav button:focus-visible {
     outline-offset: -2px;
@@ -1101,15 +1127,18 @@ textarea:focus {
     padding: 1.1rem;
   }
   .page-header.illustrated > div:first-child::after {
-    width: 52%;
-    mask-image: radial-gradient(ellipse 94% 7rem at top right, #000 8%, #0003 64%, transparent);
+    width: min(21%, 5.5rem);
+    top: .75rem;
+    right: .85rem;
+    transform: none;
   }
-  .page-header.illustrated .eyebrow {
-    max-width: 82%;
+  .page-header.illustrated :is(.eyebrow, h1) {
+    overflow-wrap: anywhere;
+    max-width: 78%;
+    text-wrap: balance;
   }
   .page-header.illustrated h1 {
-    text-wrap: balance;
-    text-shadow: 0 0 9px var(--surface), 0 1px 4px var(--surface);
+    padding-bottom: max(0px, min(21vw, 5.5rem) - 4.6rem);
   }
   .page-header h1 {
     font-size: 2.05rem;
@@ -1130,11 +1159,6 @@ textarea:focus {
     border-radius: 20px 20px 0 0;
     background-position-x: 60%;
   }
-  .garden-heading::before,
-  .garden-heading::after {
-    opacity: .15;
-    width: 12%;
-  }
   .garden-heading {
     padding: 0 0 1rem;
   }
@@ -1149,11 +1173,13 @@ textarea:focus {
   }
   .garden-quick-links button {
     flex-direction: column;
-    font-size: min(.83rem, 3.5vw);
-    gap: .4rem;
+    font-size: min(.91rem, 3.65vw);
+    letter-spacing: -.03em;
+    gap: .1rem;
     min-height: 76px;
     padding-inline: .1rem;
   }
+  .miniature { width: 46px; }
   .garden-stats {
     padding: .85rem .75rem;
     border-radius: 0 0 20px 20px;
@@ -1229,10 +1255,6 @@ textarea:focus {
   .item-art {
     min-height: 145px;
   }
-  .item-art .creature-sprite,
-  .item-art .butterfly-sprite {
-    width: 100px;
-  }
   .item-copy {
     padding: 0.85rem;
   }
@@ -1252,10 +1274,6 @@ textarea:focus {
   .item-tag {
     left: 10px;
     font-size: 0.51rem;
-  }
-  .preview-button {
-    right: 8px;
-    bottom: 8px;
   }
   .pass-hero {
     grid-template-columns: 1fr;

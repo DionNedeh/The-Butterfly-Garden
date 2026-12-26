@@ -150,8 +150,9 @@ function collect(config: Config): string[] {
   const shorten = (value: string) =>
     value
       .replace(/url\("?([^")]*)"?\)/g, (_match, url: string) => {
-        // A paint server by its name, without the per-render id React adds.
-        if (url.startsWith('#')) return `url(${url.replace(/-[A-Za-z0-9]+$/, '')})`
+        // Keep the paint name, dropping either a raw React ID (_r_6_) or a
+        // sprite's alphanumeric version (r6). Render order can change both.
+        if (url.startsWith('#')) return `url(${url.replace(/-(?:_r_[a-z0-9]+_|[A-Za-z0-9]+)$/, '')})`
         if (!url.startsWith('data:')) return `url(${url.split('/').pop() ?? url})`
         // A data URL stands for its content: a short hash of it.
         let hash = 2166136261

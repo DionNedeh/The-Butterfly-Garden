@@ -37,7 +37,7 @@ function pauseWhileOffscreen(element: Element): () => void {
  * unchanged.
  *
  * The size comes in as custom properties rather than an inline width, so a
- * stylesheet can still resize a sprite (`.item-art .butterfly-sprite`) the
+ * stylesheet can still resize a sprite (`.outfit-stage .sprite-frame`) the
  * way it could resize the old `<svg>`.
  */
 export function SpriteFrame({

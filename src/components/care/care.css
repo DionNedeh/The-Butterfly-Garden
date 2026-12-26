@@ -5,18 +5,20 @@
   padding: 1.1rem .5rem;
   align-content: center;
   background:
-    radial-gradient(ellipse closest-side, #fff5d9ee, #fff7dbaa 58%, transparent 130%),
-    url('../../assets/thumb-cottage-bloom.webp') center / cover;
+    radial-gradient(ellipse closest-side, #fffae1 14%, #fff7dacc 62%, transparent 128%),
+    url('../../assets/garden-background-bloom.webp') 38% 62% / cover;
   border-radius: 120px 120px 20px 20px;
   box-shadow: inset 0 0 0 1px #38451929;
+  outline: 1px solid #ffecac;
+  outline-offset: -5px;
 }
 .theme-night .care-view .care-portrait {
   background:
-    radial-gradient(ellipse closest-side, #c4d8e396, transparent 125%),
-    url('../../assets/thumb-cottage-bloom-night.webp') center / cover;
+    radial-gradient(ellipse closest-side, #c4d8e3ae, transparent 125%),
+    url('../../assets/garden-sunlit-meadow-night-bloom.webp') 40% center / cover;
 }
 .care-portrait .pettable {
-  filter: drop-shadow(0 8px 5px #24170140);
+  filter: drop-shadow(0 6px 4px #24170145);
 }
 .care-view .creature-chip {
   background: var(--surface);
@@ -59,7 +61,7 @@
   .care-view .care-portrait {
     max-width: none;
     min-height: 180px;
-    border-radius: 16px;
+    border-radius: 44% 44% 16px 16px / 30% 30% 16px 16px;
     padding: .25rem;
   }
   .care-view .care-action-grid {
@@ -116,6 +118,30 @@
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 400;
+}
+
+.wardrobe-heading .outfit-stage {
+  width: clamp(96px, 30vw, 200px);
+  flex: none;
+  padding: .5rem;
+}
+.wardrobe-heading > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wardrobe-item .outfit-art {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+}
+.look-pieces {
+  display: flex;
+  gap: .35rem;
+  margin-bottom: .35rem;
+}
+.look-pieces .outfit-art {
+  width: 38px;
+  height: 38px;
 }
 
 /* Saved looks, under the wardrobe's slots. */

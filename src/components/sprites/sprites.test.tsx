@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { shopItems } from '../../data/shopItems'
 import type { CreatureStage } from '../../types'
 import { ButterflySprite } from './ButterflySprite'
 import { CreatureSprite } from './CreatureSprite'
@@ -12,6 +13,63 @@ function duplicateIds(root: ParentNode): string[] {
   }
   return [...seen.entries()].filter(([, count]) => count > 1).map(([id]) => id)
 }
+
+function openingFor(sprite: Element, itemId: string) {
+  const art = sprite.querySelector(`[data-piece="${itemId}"]`)
+  const ref = art?.closest('[clip-path]')?.getAttribute('clip-path')
+  const clipId = /^url\(#(.+)\)$/.exec(ref ?? '')?.[1]
+  return sprite.querySelector(`clipPath[id="${clipId}"] path`)?.getAttribute('d')
+}
+
+describe('worn outfits', () => {
+  it.each(['egg', 'caterpillar', 'chrysalis', 'butterfly'] as const)(
+    'draws each eligible piece once on the %s, with the layer that moves it',
+    (stage) => {
+      const items = shopItems.filter((item) => item.kind === 'cosmetic' && item.stages?.includes(stage))
+      expect(items.length).toBeGreaterThan(0)
+      const { container, rerender } = render(<CreatureSprite stage={stage} speciesId="monarch" />)
+      for (const { id, slot } of items) {
+        rerender(<CreatureSprite stage={stage} speciesId="monarch" outfit={{ [slot!]: id }} />)
+        const art = container.querySelectorAll('.sprite-frame [data-piece]')
+        expect(art, id).toHaveLength(1)
+        expect(art[0]).toHaveAttribute('data-piece', id)
+        const layer = art[0].closest('.sprite-layer')!
+        expect(layer.classList.contains('aura-layer'), id).toBe(slot === 'aura')
+        if (slot !== 'aura') expect(layer).toBe(container.querySelector('.sprite-layer:last-child'))
+      }
+    },
+  )
+
+  it.each(['mushroom-cap', 'acorn-beret', 'daisy-bonnet', 'flower-crown'])('fits %s to each face', (headwear) => {
+    const outfit = { headwear, accessory: 'leaf-scarf' }
+    const { container } = render(
+      <>
+        <ButterflySprite speciesId="monarch" outfit={outfit} />
+        <ButterflySprite speciesId="blue-morpho" outfit={outfit} />
+        <CreatureSprite speciesId="monarch" stage="caterpillar" outfit={outfit} />
+      </>,
+    )
+    expect(duplicateIds(container)).toEqual([])
+    for (const sprite of container.querySelectorAll('.butterfly-sprite')) {
+      for (const id of Object.values(outfit)) expect(openingFor(sprite, id)).toBeTruthy()
+    }
+    const larva = container.querySelector('.caterpillar-inch')!
+    const hat = larva.querySelector(`[data-piece="${headwear}"]`)!
+    const scarf = larva.querySelector('[data-piece="leaf-scarf"]')!
+    expect(openingFor(larva, headwear)).toBeTruthy()
+    expect(scarf.closest('[clip-path]')).toBeNull()
+    const butterfly = container.querySelector('.butterfly-sprite')!
+    expect(openingFor(larva, headwear)).not.toBe(openingFor(butterfly, headwear))
+    const cheek = larva.querySelector('ellipse')!
+    expect(scarf.compareDocumentPosition(cheek) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(cheek.compareDocumentPosition(hat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it.each(['star-diadem', 'fern-tiara', 'dewdrop-circlet'])('tucks the back of %s behind the head', (headwear) => {
+    const { container } = render(<ButterflySprite speciesId="monarch" outfit={{ headwear }} />)
+    expect(openingFor(container, headwear)).toBeTruthy()
+  })
+})
 
 describe('sprite ids', () => {
   it('keeps every gradient, clip path and pattern unique across butterflies', () => {
@@ -38,6 +96,20 @@ describe('sprite ids', () => {
     expect(duplicateIds(container)).toEqual([])
   })
 
+  it('resolves each life stage’s shading inside its own sprite', () => {
+    const stages: CreatureStage[] = ['egg', 'caterpillar', 'chrysalis', 'butterfly']
+    for (const stage of stages) {
+      const { container, unmount } = render(<CreatureSprite speciesId="blue-morpho" stage={stage} />)
+      const fills = container.querySelectorAll('[fill^="url(#"]')
+      expect(fills.length).toBeGreaterThan(0)
+      for (const fill of fills) {
+        const fragment = fill.getAttribute('fill')!.slice(4, -1)
+        expect(container.querySelector(fragment)).not.toBeNull()
+      }
+      unmount()
+    }
+  })
+
   it('keeps ids unique when several life stages share the page', () => {
     const stages: CreatureStage[] = ['egg', 'caterpillar', 'chrysalis', 'butterfly']
     const { container } = render(
@@ -52,9 +124,23 @@ describe('sprite ids', () => {
 })
 
 describe('outfit auras', () => {
-  it('defines the aurora gradient inside every stage that can wear it', () => {
-    // The aura used to reference a gradient declared only by the butterfly
-    // sprite, so it drew strokeless on an egg, caterpillar or chrysalis.
+  it.each(['egg', 'caterpillar', 'chrysalis'] as const)(
+    'keeps moving effects behind the dressed %s',
+    (stage) => {
+      const { container } = render(
+        <CreatureSprite
+          speciesId="monarch"
+          stage={stage}
+          outfit={{ aura: 'firefly-glow', accessory: 'silk-bow' }}
+        />,
+      )
+      const layer = container.querySelector('.aura-layer')
+      expect(layer?.querySelector('[data-piece="firefly-glow"]')).not.toBeNull()
+      expect(layer?.nextElementSibling?.querySelector('[data-piece="silk-bow"]')).toBeTruthy()
+    },
+  )
+
+  it('keeps the aurora painting self-contained on each sprite layer', () => {
     const stages: CreatureStage[] = ['egg', 'caterpillar', 'chrysalis', 'butterfly']
     for (const stage of stages) {
       const { container, unmount } = render(
@@ -64,15 +150,8 @@ describe('outfit auras', () => {
           outfit={{ aura: 'aurora-aura' }}
         />,
       )
-      const ring = container.querySelector('.aura-aurora circle')
-      expect(`${stage}: ${ring !== null}`).toBe(`${stage}: true`)
-
-      const stroke = ring?.getAttribute('stroke') ?? ''
-      const referenced = /^url\(#(.+)\)$/.exec(stroke)?.[1]
-      expect(`${stage}: ${referenced !== undefined}`).toBe(`${stage}: true`)
-      expect(`${stage}: ${container.querySelector(`#${referenced}`) !== null}`).toBe(
-        `${stage}: true`,
-      )
+      const ring = container.querySelector('.aura-motion-aurora .aura-aurora image')
+      expect(ring?.getAttribute('href')).toContain('orbits.webp')
       unmount()
     }
   })
@@ -128,7 +207,7 @@ describe('sprite layers', () => {
     }
   })
 
-  it('keeps the drawing order: wings, body, aura, then what is worn', () => {
+  it('passes the aura over the wings but behind the antennae, body and clothing', () => {
     const { container } = render(
       <ButterflySprite
         speciesId="monarch"
@@ -139,11 +218,11 @@ describe('sprite layers', () => {
     expect(layers.map((layer) => layer.getAttribute('class'))).toEqual([
       'sprite-layer wing wing-left',
       'sprite-layer wing wing-right',
-      'sprite-layer ',
       'sprite-layer aura-layer aura-motion-sparkle',
       'sprite-layer ',
     ])
-    expect(layers[4].querySelector('.outfit-overlay')).not.toBeNull()
+    expect(layers[3].querySelector('image')?.getAttribute('href')).toContain('thorax.svg')
+    expect(layers[3].querySelector('.outfit-overlay')).not.toBeNull()
   })
 
   it('names a creature and hides a flower from assistive technology', () => {

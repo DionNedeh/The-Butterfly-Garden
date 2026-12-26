@@ -1,4 +1,5 @@
-import { memo } from 'react'
+import { memo, useId } from 'react'
+import perch from '../../assets/perch.svg?no-inline'
 import { getSpecies } from '../../lib/progression'
 import type { CreatureStage, OutfitSlot } from '../../types'
 import { ButterflySprite } from './ButterflySprite'
@@ -19,25 +20,35 @@ const VIEW_BOX = '0 0 120 110'
 
 /** Fixed per life stage; literals in the JSX would be new objects each render. */
 const EGG_ANCHOR: OutfitAnchor = {
+  stage: 'egg',
   headX: 60,
   headY: 30,
   bodyX: 60,
-  bodyY: 50,
-  scale: 1,
+  bodyY: 43,
+  orbitX: 60,
+  orbitY: 47,
+  orbitScale: 0.76,
 }
 const CATERPILLAR_ANCHOR: OutfitAnchor = {
+  stage: 'caterpillar',
   headX: 99,
   headY: 51,
-  bodyX: 87,
-  bodyY: 65,
-  scale: 1,
+  bodyX: 80,
+  bodyY: 57,
+  orbitX: 62,
+  orbitY: 56,
+  orbitScale: 1,
 }
 const CHRYSALIS_ANCHOR: OutfitAnchor = {
+  stage: 'chrysalis',
   headX: 60,
-  headY: 24,
+  // The halo circles the silk attachment just below the branch.
+  headY: 34,
   bodyX: 60,
-  bodyY: 56,
-  scale: 1,
+  bodyY: 46,
+  orbitX: 60,
+  orbitY: 59,
+  orbitScale: 0.87,
 }
 
 /**
@@ -62,6 +73,7 @@ export const CreatureSprite = memo(function CreatureSprite({
   outfit?: Partial<Record<OutfitSlot, string>>
   className?: string
 }) {
+  const shade = `shell-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const definition = getSpecies(speciesId)
   const primary = definition?.wingColors[0] ?? '#e87832'
   const secondary = definition?.wingColors[1] ?? '#27231f'
@@ -88,27 +100,34 @@ export const CreatureSprite = memo(function CreatureSprite({
         label={`${name} egg`}
       >
         <SpriteLayer viewBox={VIEW_BOX}>
-          {/* host leaf */}
+          <defs>
+            <linearGradient id={shade} x1=".2" x2=".8" y2="1">
+              <stop stopColor="#d5eb69" />
+              <stop offset=".5" stopColor="#82ad35" />
+              <stop offset="1" stopColor="#216143" />
+            </linearGradient>
+          </defs>
           <path
             d="M14 78 C20 52 48 40 96 46 C96 74 70 94 38 92 C26 91 17 86 14 78 Z"
-            fill="#6f9d5c"
+            fill={`url(#${shade})`}
             stroke="#4c7040"
             strokeWidth="2"
           />
           <path
             d="M18 77 C40 68 68 58 92 49"
-            stroke="#4c7040"
+            stroke="#e2ee85"
             strokeWidth="1.6"
             fill="none"
           />
           {[
-            'M34 72 C42 68 50 64 58 60',
-            'M46 76 C56 70 66 64 76 57',
-            'M30 66 C38 62 46 58 52 55',
+            'M36 70 Q35 62 44 55 M48 66 58 50',
+            'M32 73 Q44 82 51 80 M49 65 Q61 73 74 70',
+            'M68 58 Q73 61 88 59',
           ].map((d) => (
-            <path key={d} d={d} stroke="#5d8450" strokeWidth="1" fill="none" />
+            <path key={d} d={d} stroke="#d8e781" strokeWidth="1" fill="none" />
           ))}
         </SpriteLayer>
+        <AuraLayer viewBox={VIEW_BOX} outfit={outfit} anchor={EGG_ANCHOR} />
         {/* the egg */}
         <SpriteLayer viewBox={VIEW_BOX} className="egg-wobble">
           <ellipse
@@ -138,7 +157,6 @@ export const CreatureSprite = memo(function CreatureSprite({
               fill="none"
             />
           ))}
-          <OutfitOverlay outfit={outfit} anchor={EGG_ANCHOR} layer="attached" />
           <ellipse
             cx="55"
             cy="39"
@@ -148,13 +166,14 @@ export const CreatureSprite = memo(function CreatureSprite({
             opacity="0.8"
           />
           <circle cx="60" cy="47" r="2.6" fill={secondary} opacity="0.35" />
+          <OutfitOverlay outfit={outfit} anchor={EGG_ANCHOR} layer="attached" />
         </SpriteLayer>
-        <AuraLayer viewBox={VIEW_BOX} outfit={outfit} anchor={EGG_ANCHOR} />
       </SpriteFrame>
     )
   }
 
   if (stage === 'caterpillar') {
+    const hat = outfit.headwear && outfit.headwear !== 'moonlit-halo'
     const segments = [
       { cx: 88, cy: 66, r: 9 },
       { cx: 76, cy: 62, r: 10 },
@@ -171,77 +190,62 @@ export const CreatureSprite = memo(function CreatureSprite({
         label={`${name} caterpillar`}
       >
         <SpriteLayer viewBox={VIEW_BOX}>
-          {/* twig */}
+          <image href={perch} width="120" height="110" />
+        </SpriteLayer>
+        {/* Leave the face and hat clear as the orbit crosses the head. */}
+        <AuraLayer viewBox={VIEW_BOX} outfit={outfit} anchor={CATERPILLAR_ANCHOR} />
+        <SpriteLayer viewBox={VIEW_BOX} className="caterpillar-inch">
+          <defs>
+            <radialGradient id={shade} cx=".35" cy=".22" r=".75">
+              <stop stopColor="#fff2a4" />
+              <stop offset=".52" stopColor={primary} />
+              <stop offset="1" stopColor={secondary} />
+            </radialGradient>
+          </defs>
+          {/* Each curved stripe follows a segment, leaving the face clear. */}
+          {segments.map(({ cx, cy, r }) => (
+            <g key={cx} transform={`translate(${cx} ${cy}) scale(${r / 10})`}>
+              <path d="M-4 6 -5 13 -7 13 M3 6 3 13 1 13" stroke="#392218" strokeWidth="2" strokeLinecap="round" fill="none" />
+              <circle r="10" fill={`url(#${shade})`} stroke="#40271d" strokeWidth=".9" />
+              <path d="M-3-9 Q6-2-2 9" fill="none" stroke="#332424" strokeWidth="4.5" />
+              <path d="M-3-9 Q6-2-2 9" fill="none" stroke="#fff5c9" strokeWidth="1.75" />
+              <path d="M2-9 Q11-2 3 8" fill="none" stroke="#392218" strokeWidth="1.6" />
+              <circle cx="-4" cy="2" r="1.3" fill="#fff3b5" />
+            </g>
+          ))}
+          {/* Shoulder pieces slip behind the cheek as the caterpillar inches. */}
+          {outfit.accessory && (
+            <OutfitOverlay outfit={outfit} anchor={CATERPILLAR_ANCHOR} layer="accessory" />
+          )}
+          {/* Fan the antennae around a hat. Their roots stay behind the forehead. */}
           <path
-            d="M6 82 C40 76 82 76 114 80"
-            stroke="#8a6238"
-            strokeWidth="5"
+            d={hat
+              ? 'M94 51 Q91 37 83 33 M102 50 Q106 35 114 31'
+              : 'M94 51 C92 45 90 42 87 40 M102 50 C103 45 105 41 108 39'}
+            stroke={secondary}
+            strokeWidth="2"
             fill="none"
             strokeLinecap="round"
           />
-          <path
-            d="M30 79 C34 74 40 72 46 72"
-            stroke="#8a6238"
-            strokeWidth="2.4"
-            fill="none"
-          />
-        </SpriteLayer>
-        <SpriteLayer viewBox={VIEW_BOX} className="caterpillar-inch">
-          {/* body segments, tail to head */}
-          {segments.map((segment, index) => (
-            <g key={segment.cx}>
-              <circle
-                cx={segment.cx}
-                cy={segment.cy}
-                r={segment.r}
-                fill={primary}
-                stroke={secondary}
-                strokeWidth="1.4"
-              />
-              {index % 2 === 0 ? (
-                <path
-                  d={`M${segment.cx - segment.r * 0.7} ${segment.cy - segment.r * 0.55} A${segment.r * 0.75} ${segment.r * 0.75} 0 0 1 ${segment.cx + segment.r * 0.7} ${segment.cy - segment.r * 0.55}`}
-                  stroke={secondary}
-                  strokeWidth="2.6"
-                  fill="none"
-                />
-              ) : (
-                <circle
-                  cx={segment.cx}
-                  cy={segment.cy - segment.r * 0.35}
-                  r="2"
-                  fill="#f6efdc"
-                  opacity="0.9"
-                />
-              )}
-              {/* prolegs */}
-              <path
-                d={`M${segment.cx - 3} ${segment.cy + segment.r - 1} L${segment.cx - 4} ${segment.cy + segment.r + 4}`}
-                stroke={secondary}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d={`M${segment.cx + 3} ${segment.cy + segment.r - 1} L${segment.cx + 4} ${segment.cy + segment.r + 4}`}
-                stroke={secondary}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </g>
-          ))}
+          <circle cx={hat ? 83 : 87} cy={hat ? 33 : 40} r="1.6" fill={secondary} />
+          <circle cx={hat ? 114 : 108} cy={hat ? 31 : 39} r="1.6" fill={secondary} />
           {/* head */}
           <circle
             cx="99"
             cy="60"
-            r="11"
-            fill={primary}
+            r="11.6"
+            fill={`url(#${shade})`}
             stroke={secondary}
             strokeWidth="1.6"
           />
+          <circle cx="99" cy="60" r="10.8" fill={primary} opacity=".68" />
+          <path d="M92 53Q97 48 103 51" stroke="#ffe8a9" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <ellipse cx="92" cy="62" rx="2.4" ry="1.6" fill="#ef7852" />
+          <ellipse cx="106" cy="62" rx="2.4" ry="1.6" fill="#ef7852" />
           {/* two eyes for a friendly, forward-tilted face */}
-          <circle cx="95" cy="57.4" r="2" fill="#2b2118" />
+          <circle cx="95" cy="57.4" r="2.5" fill="#2b2118" />
           <circle cx="95.7" cy="56.7" r="0.7" fill="#fdf8ea" />
-          <circle cx="103" cy="57" r="2" fill="#2b2118" />
+          <circle cx="103" cy="57" r="2.5" fill="#2b2118" />
           <circle cx="103.7" cy="56.3" r="0.7" fill="#fdf8ea" />
           <path
             d="M95 64 Q99 67 103 64"
@@ -250,33 +254,10 @@ export const CreatureSprite = memo(function CreatureSprite({
             fill="none"
             strokeLinecap="round"
           />
-          <path
-            d="M94 51 C92 45 90 42 87 40"
-            stroke={secondary}
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-          />
-          <path
-            d="M102 50 C103 45 105 41 108 39"
-            stroke={secondary}
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-          />
-          <circle cx="87" cy="40" r="1.6" fill={secondary} />
-          <circle cx="108" cy="39" r="1.6" fill={secondary} />
-          <OutfitOverlay
-            outfit={outfit}
-            anchor={CATERPILLAR_ANCHOR}
-            layer="attached"
-          />
+          {outfit.headwear && (
+            <OutfitOverlay outfit={outfit} anchor={CATERPILLAR_ANCHOR} layer="headwear" />
+          )}
         </SpriteLayer>
-        <AuraLayer
-          viewBox={VIEW_BOX}
-          outfit={outfit}
-          anchor={CATERPILLAR_ANCHOR}
-        />
       </SpriteFrame>
     )
   }
@@ -290,31 +271,26 @@ export const CreatureSprite = memo(function CreatureSprite({
       label={`${name} chrysalis`}
     >
       <SpriteLayer viewBox={VIEW_BOX}>
-        {/* branch */}
-        <path
-          d="M10 16 C42 10 80 10 112 18"
-          stroke="#8a6238"
-          strokeWidth="5"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <path
-          d="M70 15 C74 20 76 24 76 28"
-          stroke="#7c5a30"
-          strokeWidth="2.4"
-          fill="none"
-        />
+        <image href={perch} width="120" height="110" transform="translate(0 93) scale(1 -1)" />
       </SpriteLayer>
+      <AuraLayer viewBox={VIEW_BOX} outfit={outfit} anchor={CHRYSALIS_ANCHOR} />
       <SpriteLayer viewBox={VIEW_BOX} className="chrysalis-sway">
         {/* silk pad + cremaster */}
         <path d="M60 14 L60 26" stroke="#cbb98e" strokeWidth="2.4" />
         <circle cx="60" cy="15" r="3" fill="#e4d6b0" />
-        {/* casing */}
+        <defs>
+          <linearGradient id={shade}>
+            <stop stopColor="#276f54" />
+            <stop offset=".32" stopColor="#daee8b" />
+            <stop offset=".64" stopColor="#85c76e" />
+            <stop offset="1" stopColor="#21694c" />
+          </linearGradient>
+        </defs>
         <path
           d="M60 26 C50 30 46 40 46 52 C46 70 52 84 60 90 C68 84 74 70 74 52 C74 40 70 30 60 26 Z"
-          fill="#9fc48f"
-          stroke="#5f8a4f"
-          strokeWidth="2"
+          fill={`url(#${shade})`}
+          stroke="#255d40"
+          strokeWidth="1.15"
         />
         <path
           d="M60 26 C50 30 46 40 46 52 C46 70 52 84 60 90 C68 84 74 70 74 52 C74 40 70 30 60 26 Z"
@@ -352,18 +328,13 @@ export const CreatureSprite = memo(function CreatureSprite({
             strokeWidth="0.5"
           />
         ))}
+        <ellipse cx="54" cy="50" rx="3" ry="9" fill="#fffdf4" opacity="0.35" />
         <OutfitOverlay
           outfit={outfit}
           anchor={CHRYSALIS_ANCHOR}
           layer="attached"
         />
-        <ellipse cx="54" cy="50" rx="3" ry="9" fill="#fffdf4" opacity="0.35" />
       </SpriteLayer>
-      <AuraLayer
-        viewBox={VIEW_BOX}
-        outfit={outfit}
-        anchor={CHRYSALIS_ANCHOR}
-      />
     </SpriteFrame>
   )
 })

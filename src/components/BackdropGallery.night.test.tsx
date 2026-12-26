@@ -38,8 +38,10 @@ const card = (container: HTMLElement, name: string) =>
 describe('ART-8 night thumbnails in the scene gallery', () => {
   it('has a night painting’s thumbnail for every scene, kept apart from the first load', () => {
     for (const scene of gardenBackdrops) {
-      expect(backdropThumbnails[scene.id].night).toMatch(new RegExp(`thumb-${scene.id}-night`))
-      expect(backdropThumbnails[scene.id].day).toMatch(new RegExp(`thumb-${scene.id}\\.`))
+      const suffix = scene.id === 'sunlit-meadow' ? '-bloom' : ''
+      const { day, night } = backdropThumbnails[scene.id]
+      expect(day.split('/').pop()).toBe(`thumb-${scene.id}${suffix}.webp`)
+      expect(night.split('/').pop()).toBe(`thumb-${scene.id}-night${suffix}.webp`)
     }
     // backdropAssets is in the first load: no thumbnail is named there, by
     // day or by night; they come with the gallery.

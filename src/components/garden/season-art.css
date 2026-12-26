@@ -1,7 +1,7 @@
 /* Existing painted scenes keep their day treatment. Only decoded night art
    receives the lighter wash; personal images retain the familiar contrast veil. */
 .theme-night .garden-hero[data-night-art]::before {
-  background: linear-gradient(110deg, rgba(3, 14, 28, .72), rgba(3, 14, 28, .2) 65%, rgba(3, 14, 28, .08));
+  background: linear-gradient(0deg, #06102966, transparent 32%);
 }
 .theme-night .garden-hero .hero-petals::after {
   background: radial-gradient(ellipse at 82% 18%, rgba(190, 214, 255, .14), transparent 52%);
@@ -58,4 +58,66 @@
 .reduce-motion .garden-hero[data-season] .hero-petal { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .garden-hero[data-season] .hero-petal { display: none; }
+}
+
+/* Pots sit behind the stems, on a shallow sill inside the picture frame.
+   Where a jar is placed it takes the pot's place on the sill. */
+.garden-hero .garden-plants {
+  bottom: 8px;
+}
+.garden-hero .garden-plants:not(:empty)::before {
+  content: '';
+  position: absolute;
+  inset: auto -6% -6px;
+  height: 13px;
+  background: linear-gradient(#ffe4a8, #bd8658 32%, #8c482a 40%, #64301b 60%, #99512a);
+  box-shadow: 0 -5px 15px #3e250f52;
+}
+.garden-plant .flower-sprite {
+  margin-bottom: 21px;
+  background: radial-gradient(ellipse 35% 45% at 50% 66%, #fff2ae4d, transparent);
+}
+.garden-plant .flower-sprite > :first-child { visibility: hidden; }
+.garden-plant:not(:has(.plant-jar))::before {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  width: 48px;
+  height: 35px;
+  background: url('../../assets/terracotta.svg?no-inline') center bottom / contain no-repeat;
+}
+.garden-plant .jar-display.plant-jar { bottom: 0; }
+.garden-plant.growth-0 .flower-sprite { margin-bottom: 23px; }
+.garden-plant.growth-1 .flower-sprite { margin-bottom: 22px; }
+.garden-hero .garden-flight-space {
+  bottom: min(100px, 29%);
+}
+@media (max-width: 470px) {
+  .garden-plants:has(> :nth-child(6)) .garden-plant::before {
+    width: min(10vw, 42px);
+  }
+  .garden-plants:has(> :nth-child(6)) .garden-plant:not(:has(.plant-jar)) .flower-sprite {
+    margin-bottom: min(4.8vw, 18px);
+  }
+}
+/* Keep a single soft shadow for the guide. Avoid an extra filter pass
+   for every pair of wings in a mature garden. */
+.app-shell:not(.calm-motion) .garden-flight-space .flight-traveller:only-child .butterfly {
+  filter: drop-shadow(0 2px 3px #28190b80);
+}
+
+/* Slightly different perches keep resting butterflies from lining up like a chart. */
+.garden-flight-space .flight-traveller { --tilt: -10deg; }
+.garden-flight-space .flight-traveller:nth-child(2n) { --tilt: 12deg; }
+.garden-flight-space .flight-traveller:nth-child(3n) { --tilt: -4deg; }
+.reduce-motion .garden-flight-space .butterfly { rotate: var(--tilt); }
+@media (prefers-reduced-motion: reduce) {
+  .garden-flight-space .butterfly { rotate: var(--tilt); }
+}
+@container (width < 390px) {
+  .garden-flight-space:has(> :nth-child(5)) .butterfly-sprite {
+    width: max(60px, min(22cqw, 34cqh));
+    height: auto;
+    aspect-ratio: 12 / 11;
+  }
 }

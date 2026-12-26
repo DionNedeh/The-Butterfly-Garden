@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CreatureStage, ShopItemDefinition } from '../../types'
 import { CreatureSprite } from '../sprites/CreatureSprite'
+import { OutfitArt } from '../sprites/OutfitArt'
 import { stageLabels } from '../../lib/lifecycle'
 
 export function ItemPreview({
@@ -29,7 +30,7 @@ export function ItemPreview({
     >
       <div className="dialog-heading">
         <div>
-          <p className="eyebrow">Try a little something</p>
+          <p className="eyebrow">Try on</p>
           <h2 id="preview-title">{item.name}</h2>
         </div>
         <button className="secondary-button compact" onClick={onClose}>
@@ -40,11 +41,14 @@ export function ItemPreview({
         <CreatureSprite
           speciesId="monarch"
           stage={stage}
-          size={220}
+          size={266}
           outfit={item.slot ? { [item.slot]: item.id } : {}}
         />
       </div>
-      <p>{item.description}</p>
+      <div className="outfit-detail">
+        <OutfitArt itemId={item.id} />
+        <p>{item.description}</p>
+      </div>
       <label>
         Preview life stage
         <select

@@ -6,11 +6,14 @@ import { OutfitOverlay, type OutfitAnchor } from './OutfitOverlay'
 import type { OutfitSlot } from '../../types'
 
 const anchor: OutfitAnchor = {
+  stage: 'butterfly',
   headX: 0,
   headY: -10,
   bodyX: 0,
   bodyY: 4,
-  scale: 1,
+  orbitX: 0,
+  orbitY: 0,
+  orbitScale: 1,
 }
 
 const cosmetics = shopItems.filter((item) => item.kind === 'cosmetic')
@@ -22,9 +25,7 @@ function drawn(slot: OutfitSlot, itemId: string) {
     </svg>,
   )
   const overlay = container.querySelector('.outfit-overlay')
-  // Anything that actually draws leaves at least one shape behind.
-  return overlay?.querySelectorAll('path, circle, ellipse, rect, line, polygon')
-    .length ?? 0
+  return overlay?.querySelectorAll('.outfit-art image[href]').length ?? 0
 }
 
 describe('every equippable cosmetic draws something', () => {
@@ -32,12 +33,7 @@ describe('every equippable cosmetic draws something', () => {
     expect(cosmetics.length).toBeGreaterThan(0)
   })
 
-  /**
-   * The overlay picks art by item id in a switch. A catalog entry with no
-   * matching branch is silently invisible: the item is buyable, equips, is
-   * saved onto the creature, and nothing appears. This walks the whole catalog
-   * so a new cosmetic cannot ship without its art.
-   */
+  // A catalog entry without a matching painting would equip invisibly.
   it.each(cosmetics.map((item) => [item.id, item.slot] as const))(
     'draws %s',
     (itemId, slot) => {
@@ -49,6 +45,29 @@ describe('every equippable cosmetic draws something', () => {
   it('draws nothing for an id that is not in the catalog', () => {
     // The negative case, so the check above is known to be able to fail.
     expect(drawn('headwear', 'not-a-real-item')).toBe(0)
+    expect(drawn('headwear', 'toString')).toBe(0)
+    expect(drawn('headwear', 'silk-bow')).toBe(0)
+  })
+
+  it('gives every piece its own cell inside its sheet', () => {
+    const { container } = render(
+      <svg>
+        {cosmetics.map(({ id, slot }) => (
+          <OutfitOverlay key={id} outfit={{ [slot!]: id }} anchor={anchor} />
+        ))}
+      </svg>,
+    )
+    const cells = [...container.querySelectorAll('.outfit-art')].map((tile) => {
+      const sheet = tile.querySelector('image')!
+      const [x, y, w, h] = tile.getAttribute('viewBox')!.split(' ').map(Number)
+      expect([w, h]).toEqual([1, 1])
+      expect(x).toBeGreaterThanOrEqual(0)
+      expect(y).toBeGreaterThanOrEqual(0)
+      expect(x + w).toBeLessThanOrEqual(Number(sheet.getAttribute('width')))
+      expect(y + h).toBeLessThanOrEqual(Number(sheet.getAttribute('height')))
+      return [sheet.getAttribute('href'), x, y].join(':')
+    })
+    expect(new Set(cells).size).toBe(cosmetics.length)
   })
 })
 

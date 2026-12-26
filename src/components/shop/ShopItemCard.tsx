@@ -5,7 +5,7 @@ import { canWearItem } from '../../lib/gardenPass'
 import { stageLabels } from '../../lib/lifecycle'
 import { isAndroidApp } from '../../lib/platform'
 import { listed } from '../../lib/plural'
-import { CreatureSprite } from '../sprites/CreatureSprite'
+import { OutfitArt } from '../sprites/OutfitArt'
 import { Icon } from '../Icons'
 
 /** How many of a supply can be bought in one go. */
@@ -42,16 +42,11 @@ export function ShopItemCard({
   const playPass = isAndroidApp() && item.premium
   return (
     <article className={`boutique-card ${item.premium ? 'pass-piece' : ''}`}>
-      <div className="item-art">
+      <div className={supply ? 'item-art' : 'item-art outfit-display'} data-slot={item.slot}>
         {supply ? (
           <span className="supply-art" data-supply={item.id} aria-hidden="true" />
         ) : (
-          <CreatureSprite
-            speciesId="monarch"
-            stage={item.stages?.[0] ?? 'butterfly'}
-            size={120}
-            outfit={item.slot ? { [item.slot]: item.id } : {}}
-          />
+          <OutfitArt itemId={item.id} />
         )}
         <span className="item-tag">
           {playPass
@@ -68,7 +63,7 @@ export function ShopItemCard({
             aria-label={`Preview ${item.name}`}
             onClick={onPreview}
           >
-            Try on
+            <span>Try on</span>
           </button>
         )}
       </div>
