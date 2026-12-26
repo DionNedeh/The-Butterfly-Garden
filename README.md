@@ -137,12 +137,20 @@ Playwright's browser binaries may need to be installed once with:
 npx playwright install chromium
 ```
 
-All of these run in CI on every push and pull request, and a failure blocks the
-deploy. Safari and Firefox run in a job of their own, which installs those
-engines; it reports on every run but does not block a merge yet. The axe sweeps
+On pull requests and manual runs, the Pages workflow runs code and dependency
+checks, unit tests with coverage, and three Playwright groups in parallel.
+The Android group also runs the visual comparisons and checks the web bundle
+budgets. Each failing group uploads its own report. Run
+`node scripts/ci-playwright.mjs --check` to compare the groups with the full
+test list, or replace `--check` with `desktop`, `mobile` or `android-visual`
+to run one group locally.
+
+The `verify` check requires every scheduled group to pass before Pages can
+build. Pull requests never deploy. Pushes to `main` repeat only the quick
+checks unless `FULL_MAIN_CHECKS` is `true`. The separate Safari and Firefox
+job is advisory and runs when `RUN_BROWSER_TESTS` is `true`. The axe sweeps
 fail on moderate, serious and critical violations and report minor ones as
-warnings on the run. `npm run build` runs on pushes to `main` rather than on
-pull requests, since only a push can deploy.
+warnings on the run.
 
 Two suites run in Chromium only. `e2e/visual.spec.ts` compares what every
 element of every page is drawn with (its computed style, in sunlight and at
