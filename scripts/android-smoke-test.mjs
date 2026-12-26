@@ -16,9 +16,10 @@
 // - the page asks for anything from the network: the garden runs entirely
 //   from the APK, so every request must stay on Capacitor's own origin;
 // - the garden is gone after the back gesture or a cold restart.
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { connectDevTools } from './android-devtools.mjs'
 
 const [apk, outDir] = process.argv.slice(2)
 if (!apk || !outDir) {
@@ -38,9 +39,26 @@ mkdirSync(outDir, { recursive: true })
 const problems = []
 const consoleErrors = []
 const offDeviceRequests = new Set()
+const adbOptions = { encoding: 'utf8', maxBuffer: 64 << 20 }
+let stopLogcat
 
 function adb(...args) {
-  return execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 << 20 })
+  return execFileSync('adb', args, { ...adbOptions, timeout: 90_000 })
+}
+
+// Keep a host-side copy in case the whole emulator goes away before logcat -d.
+function followLogcat() {
+  const { promise, resolve } = Promise.withResolvers()
+  const child = execFile(
+    'adb',
+    ['logcat', '-v', 'threadtime'],
+    adbOptions,
+    (_error, stdout) => resolve(stdout),
+  )
+  return () => {
+    child.kill()
+    return promise
+  }
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -58,6 +76,7 @@ async function poll(what, check, timeoutMs = 60_000, everyMs = 1_000) {
 function screenshot(name) {
   const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], {
     maxBuffer: 64 << 20,
+    timeout: 15_000,
   })
   writeFileSync(join(outDir, `${name}.png`), png)
   console.log(`Saved ${name}.png`)
@@ -91,7 +110,9 @@ async function connectToPage() {
     'the garden page to load',
     async () => {
       try {
-        const response = await fetch(`http://127.0.0.1:${DEVTOOLS_PORT}/json`)
+        const response = await fetch(`http://127.0.0.1:${DEVTOOLS_PORT}/json`, {
+          signal: AbortSignal.timeout(5_000),
+        })
         const targets = await response.json()
         return targets.find(
           (t) => t.type === 'page' && t.url.startsWith(APP_ORIGIN),
@@ -103,20 +124,9 @@ async function connectToPage() {
     60_000,
   )
 
+  console.log(`Connecting to WebView in app process ${pid}`)
   const ws = new WebSocket(target.webSocketDebuggerUrl)
-  await new Promise((resolve, reject) => {
-    ws.addEventListener('open', resolve, { once: true })
-    ws.addEventListener('error', reject, { once: true })
-  })
-  let nextId = 1
-  const pending = new Map()
-  ws.addEventListener('message', ({ data }) => {
-    const message = JSON.parse(data)
-    if (message.id && pending.has(message.id)) {
-      pending.get(message.id)(message)
-      pending.delete(message.id)
-      return
-    }
+  const send = await connectDevTools(ws, (message) => {
     if (message.method === 'Runtime.exceptionThrown') {
       const { exceptionDetails } = message.params
       problems.push(
@@ -138,18 +148,9 @@ async function connectToPage() {
       }
     }
   })
-  const send = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const id = nextId++
-      pending.set(id, (message) =>
-        message.error
-          ? reject(new Error(`${method}: ${message.error.message}`))
-          : resolve(message.result),
-      )
-      ws.send(JSON.stringify({ id, method, params }))
-    })
   await send('Runtime.enable')
   await send('Network.enable')
+  console.log('WebView runtime and network monitoring active')
 
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', {
@@ -193,8 +194,10 @@ async function main() {
   console.log(`Installing ${apk}`)
   adb('install', '-r', apk)
   adb('logcat', '-c')
+  stopLogcat = followLogcat()
 
   // 1. First launch: the welcome screen.
+  console.log('Launching the app and waiting for the welcome screen')
   adb('shell', 'am', 'start', '-W', '-n', ACTIVITY)
   let page = await connectToPage()
   await poll('the welcome screen', () =>
@@ -260,7 +263,12 @@ try {
   }
 }
 
-const log = adb('logcat', '-d', '-v', 'threadtime')
+let log = (await stopLogcat?.()) ?? ''
+try {
+  log = adb('logcat', '-d', '-v', 'threadtime')
+} catch (error) {
+  problems.push(`Could not read final device log: ${error.message}`)
+}
 writeFileSync(join(outDir, 'logcat.txt'), log)
 if (log.includes(`Process: ${PACKAGE}, PID`)) {
   problems.push('The app crashed: see FATAL EXCEPTION in logcat.txt.')
