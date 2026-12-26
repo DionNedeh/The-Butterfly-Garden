@@ -124,7 +124,11 @@ jobs:
           # The emulator disappeared before the first capture with SwiftShader,
           # even with Vulkan off. Use Mesa software rendering on this runner.
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
-          script: node scripts/android-smoke-test.mjs apk/app-debug.apk smoke-test
+          # Request full frames on this disposable emulator. With partial
+          # updates enabled, the naming form showed strips of stale artwork.
+          script: |
+            adb shell setprop debug.hwui.use_partial_updates false
+            node scripts/android-smoke-test.mjs apk/app-debug.apk smoke-test
       - name: Upload screenshots and log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
