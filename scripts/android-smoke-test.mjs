@@ -171,7 +171,7 @@ async function connectToPage() {
         `[...document.querySelectorAll('h1,h2,h3')].some((h) => h.textContent.includes(${JSON.stringify(text)}))`,
       ),
     /** Taps the visible button whose text starts with `label`. */
-    async tapButton(label) {
+    async tapButton(label, nextHeading) {
       await poll(`the "${label}" button`, () =>
         evaluate(`(() => {
           const button = [...document.querySelectorAll('button')].find(
@@ -185,6 +185,14 @@ async function connectToPage() {
         })()`),
       )
       console.log(`Tapped "${label}"`)
+      if (nextHeading) {
+        await poll(`the "${nextHeading}" screen`, () => this.hasHeading(nextHeading))
+        // WebView can update its DOM while Android is still displaying the
+        // previous screen. Allow a paint before the capture's settling delay.
+        await evaluate(`new Promise(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))
+        })`)
+      }
       await sleep(1_500)
     },
   }
@@ -212,10 +220,10 @@ async function main() {
   screenshot('01-welcome')
 
   // 2. Through the onboarding to the garden, as e2e/android.spec.ts does.
-  await page.tapButton('Enter the garden')
+  await page.tapButton('Enter the garden', 'What shall we call this place?')
   screenshot('02-name-the-garden')
   await page.tapButton('Meet your garden guide')
-  await page.tapButton('Skip for now')
+  await page.tapButton('Skip for now', 'Here is how your sanctuary grows')
   screenshot('03-first-seeds')
   await page.tapButton('Plant my first seeds')
   await poll('the garden', () => page.hasHeading(GARDEN_NAME), 30_000)
