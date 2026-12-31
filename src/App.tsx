@@ -119,7 +119,7 @@ import { useWhatsNewOnce } from './hooks/useWhatsNewOnce'
 import { followUpdates } from './lib/appUpdate'
 import { useRecapWindow } from './hooks/useRecapWindow'
 import { usePassStatus } from './hooks/usePassStatus'
-import { setPassStatus, trackPassStatus } from './lib/passEntitlement'
+import { clearPassNotice, trackPassStatus } from './lib/passEntitlement'
 import { dismissPassLapseNotice } from './lib/playBilling'
 import {
   leaveApp,
@@ -888,7 +888,7 @@ function App() {
                 <span className="eyebrow">Garden Pass</span>
                 <strong>
                   {pass.state === 'suspended'
-                    ? 'Your Garden Pass is on hold until Google Play can take the payment.'
+                    ? 'Your Garden Pass is on hold or paused in Google Play.'
                     : pass.state === 'pending'
                       ? 'Your Garden Pass is waiting for a payment to go through.'
                       : 'Your Garden Pass has ended.'}
@@ -908,7 +908,7 @@ function App() {
                 className="notice-dismiss"
                 aria-label="Dismiss Garden Pass notice"
                 onClick={() => {
-                  setPassStatus({ ...pass, lapsed: false })
+                  clearPassNotice()
                   void dismissPassLapseNotice()
                 }}
               >

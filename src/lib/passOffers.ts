@@ -7,7 +7,7 @@
  * as its yearly price, not broken down into a monthly figure, and a free
  * trial always says what it becomes.
  */
-import type { PassOffer, PassPricingPhase } from './playBilling'
+import type { PassOffer, PassPricingPhase } from './passPurchase'
 
 export interface OfferSummary {
   /** Stable React key. */

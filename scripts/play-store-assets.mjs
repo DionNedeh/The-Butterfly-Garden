@@ -168,8 +168,6 @@ async function screenshots() {
     }),
   )
   const butterflies = [
-    ['monarch', 'Sol'],
-    ['painted-lady', 'Wren'],
     ['black-swallowtail', 'Juniper'],
     ['common-buckeye', 'Clover'],
   ].map(([speciesId, name], index) => ({
@@ -207,6 +205,7 @@ async function screenshots() {
   }
   await page.getByRole('button', { name: /care for drink some water/i }).click()
   await scrollToSection(page, '#mood-title')
+  await page.locator('.undo-toast').waitFor({ state: 'hidden' })
   await settle(page)
   await page.screenshot({ path: fileURLToPath(new URL('02-today.jpg', SHOTS)), type: 'jpeg', quality: 92 })
 
@@ -281,11 +280,11 @@ async function featureGraphic() {
       }
       .frame::before {
         content: ''; position: absolute; inset: 0;
-        background: linear-gradient(90deg, rgba(248,242,223,0.94) 0%, rgba(248,242,223,0.82) 48%, rgba(248,242,223,0.05) 78%);
+        background: linear-gradient(90deg, rgba(248,242,223,0.96) 0%, rgba(248,242,223,0.88) 58%, rgba(248,242,223,0.05) 82%);
       }
       img { position: relative; width: 196px; height: 196px; border-radius: 44px;
         box-shadow: 0 18px 44px rgba(34,68,56,0.28); }
-      .words { position: relative; max-width: 470px; color: #224438; }
+      .words { position: relative; max-width: 390px; color: #224438; }
       h1 { margin: 0 0 14px; font: 600 58px/1.02 Fraunces, Georgia, serif; letter-spacing: -0.01em; }
       p { margin: 0; font: 600 24px/1.4 Nunito, system-ui, sans-serif; color: #315c4b; }
     </style>

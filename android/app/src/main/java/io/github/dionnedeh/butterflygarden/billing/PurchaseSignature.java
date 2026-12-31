@@ -26,6 +26,17 @@ public final class PurchaseSignature {
 
     private PurchaseSignature() {}
 
+    /** Reject malformed resources before offering anything for sale. */
+    static boolean usableKey(byte[] publicKeyDer) {
+        if (publicKeyDer == null || publicKeyDer.length == 0) return false;
+        try {
+            KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(publicKeyDer));
+            return true;
+        } catch (GeneralSecurityException | IllegalArgumentException error) {
+            return false;
+        }
+    }
+
     /**
      * @param publicKeyDer the licence key, base64-decoded (X.509 SubjectPublicKeyInfo)
      * @param signedData   Purchase.getOriginalJson()

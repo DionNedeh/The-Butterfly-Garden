@@ -1,8 +1,9 @@
 # The Butterfly Garden on Google Play
 
-**Status:** phases 0 to 4 are built; phase 5, the release candidate, is under
-way (section 5). The app is not on Google Play yet. Agreed with the owner on
-28–29 September 2026; status last checked against the code on 1 November 2026.
+**Status.** The 4.0 release candidate is in preparation. The owner reports
+an existing Play Console draft with no uploaded build or subscription yet.
+The public licence key is empty. See the [release steps](play-store/README.md#release-steps)
+for the first internal bundle and the separate billing checks.
 What is left for the first release, 4.0, is in
 [plans/4.0-android-packaging.md](plans/4.0-android-packaging.md); the owner's
 decisions in section 7 are D-1 to D-3 of
@@ -85,8 +86,11 @@ Same React app, two builds
 
 **Built.** Native: `android/app/src/main/java/.../billing/` —
 `GardenBillingPlugin` (Play Billing Library 9.1), `PassEntitlement` (every
-rule, JVM-tested) and `PurchaseSignature` (licence-key check, JVM-tested).
-Web: `src/lib/playBilling.ts` (typed, validating bridge),
+rule), `PackOwnership` (future one-time content packs) and
+`PurchaseSignature` (licence-key checks). All three have JVM tests.
+Web: `src/lib/playBilling.ts` (typed, validating bridge for the Pass's
+state, which start-up needs), `src/lib/passPurchase.ts` (offers, purchase
+and Play's subscription page, loaded with the pages that use them),
 `src/lib/passEntitlement.ts` (the store), `playProvider` in
 `src/lib/gardenPass.ts`, `src/lib/passOffers.ts` (offer wording) and
 `src/components/shop/GardenPassPanel.tsx`. Settings has the Garden Pass card
@@ -102,7 +106,9 @@ source for a real purchase.
 
 Native (`GardenBilling`, Java):
 
-- loads the `garden_pass` offers with Play's localised prices and trial terms;
+- accepts only the auto-renewing `monthly` and `yearly` base plans for
+  `garden_pass`, with Play's localised prices, one recurring charge and no trial.
+  A missing or malformed key blocks purchase, as does an unknown offer token.
 - launches the purchase flow; re-checks on each launch and return to the app
   while it follows a subscription, and on the return from Play's subscription
   page;
@@ -113,7 +119,17 @@ Native (`GardenBilling`, Java):
 - opens Play's subscription centre for manage/cancel;
 - keeps the last verified result in app-private storage, excluded from
   backups, honoured for up to 7 days when Play cannot be reached, never for
-  someone who was never verified.
+  someone who was never verified;
+- makes room for one-time content packs beside the subscription (none is
+  sold in 4.0): each time Play is asked about the Pass it is asked about
+  one-time purchases too, and at no other moment; each is verified and
+  acknowledged, never consumed, and what is owned is kept by product id in
+  the same app-private storage, so the app knows it at start-up without
+  asking Play and a new install gets it back when the Garden Pass is opened
+  (`PackOwnership`). Owning a pack never makes start-up ask Play.
+- uses a recent verified subscription at launch under the same seven-day
+  rule and replaces it when Play answers. Subscription status is delivered
+  before the separate pack query, which cannot grant a Pass.
 
 Web side: a Play provider with source `verified-provider`, and a small store
 so the tree re-renders when entitlement changes. Entitlement is never read
@@ -139,10 +155,14 @@ also Android lint, JVM unit tests and a debug build.
    is in place.
 4. **Store readiness.** Done, as drafts for the owner: privacy policy page
    (`public/privacy.html`), listing text, screenshots, Play Console answers
-   and third-party notices (`docs/play-store/README.md`).
-5. **Release candidate.** Under way. Built: the signed bundle, made only on
-   request by `android.yml`'s `release` job from the `play-release`
-   environment's secrets. The features since 3.0 (breathing, the comfort
+   and third-party notices (`docs/play-store/README.md`). The listing text was
+   rewritten for 4.0 on 29 November 2026 to cover the features since 3.0. The
+   refreshed Play screenshots show the redesigned garden in a desktop browser.
+5. **Release candidate.** Under way. The manual `release` job in `android.yml`
+   is configured to produce a signed bundle using the `play-release`
+   environment. It checks that every synced web asset matches the fresh
+   Android build and requires a public licence key unless the owner explicitly
+   selects first-upload setup. The features since 3.0 (breathing, the comfort
    plan, calendar reminders, sightings, the postcard, the lock, protected
    backups and the move file) are tested in the `android-webview` e2e project
    (`e2e/android.spec.ts`), where Capacitor's plugins fall back to their web
@@ -152,8 +172,8 @@ also Android lint, JVM unit tests and a debug build.
    crash, an uncaught error or any network request
    (`scripts/android-smoke-test.mjs`); its screenshots are in the
    `butterfly-garden-emulator-screenshots` artifact. Left,
-   all the owner's: the upload key in that environment, the Play Console app
-   and its licence key (section 7), and running the device checklist in
+   to verify are upload signing, the app's licence key and Play products
+   (section 7), and the device checklist in
    `docs/play-store/README.md` on a recent and an older phone, each failure
    becoming its own fix. The privacy policy's wording was approved as written
    on 3 November 2026 (D-6 of [plans/future-update.md](plans/future-update.md)).
@@ -169,9 +189,8 @@ needs a Play policy check before it is built.
 
 ## 7. Open items owned by the developer
 
-- Play Console account (personal accounts must run a closed test before
-  production access), payments profile, and the EU trader contact details
-  that Play displays publicly for monetised apps.
+- Confirm the account's production-access requirements, payments readiness,
+  payout details and public developer contact information.
 - Upload key, created locally with `keytool`, stored as GitHub environment
   secrets — never in the repository or a chat.
 - Subscription price, plans and any free trial. *Answered 3 November 2026

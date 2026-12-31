@@ -55,6 +55,10 @@ export default defineConfig(({ mode }) => {
   const android = mode === 'android'
   // GitHub Pages' path unless VITE_BASE says otherwise; '/' for Android (src/buildBase).
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_')
+  // An environment override must never put the free web preview in the APK.
+  if (android && env.VITE_PLATFORM !== 'android') {
+    throw new Error('The Android build requires VITE_PLATFORM=android for Play Billing.')
+  }
   const base = buildBase(env, android)
   /** Where this build is written, once Vite has worked it out. */
   let outDir = ''
@@ -106,6 +110,19 @@ export default defineConfig(({ mode }) => {
         apply: 'build',
         configResolved(config) {
           outDir = resolve(config.root, config.build.outDir)
+        },
+        // The page Capacitor shows when the phone's WebView is too old for
+        // the app, or the app could not load (capacitor.config.ts's
+        // server.errorPath). The PWA never needs it, so it is not in public/.
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'webview-update.html',
+            source: readFileSync(
+              new URL('./src/android/webview-update.html', import.meta.url),
+              'utf8',
+            ),
+          })
         },
         closeBundle() {
           rmSync(resolve(outDir, 'screenshots'), { recursive: true, force: true })

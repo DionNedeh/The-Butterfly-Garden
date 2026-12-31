@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--
+      Shown by Capacitor in place of the garden when the phone's WebView is
+      older than capacitor.config.ts's minWebViewVersion, or the garden could
+      not be loaded at all. That WebView may be too old to run the app, so
+      this page is plain HTML and CSS: no scripts, nothing fetched.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>The Butterfly Garden needs an update</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f8f2df;
+        --text: #2f3b2a;
+        --muted: #5b6652;
+        --accent: #6b8e4e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #1d2419;
+          --text: #f1ead3;
+          --muted: #c9c2aa;
+          --accent: #a9c98a;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--background);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 28rem;
+        padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      }
+      h1 {
+        font-size: 1.5rem;
+        line-height: 1.25;
+        margin: 0 0 0.75rem;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      ol {
+        padding-left: 1.25rem;
+      }
+      strong {
+        color: var(--text);
+      }
+      .butterfly {
+        font-size: 2.5rem;
+        margin: 0 0 0.5rem;
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="butterfly" aria-hidden="true">🦋</p>
+      <h1>The garden needs a newer Android System WebView</h1>
+      <p>
+        The Butterfly Garden draws itself with a part of Android called
+        Android System WebView. The one on this phone is too old for it, or
+        could not open the garden.
+      </p>
+      <ol>
+        <li>Open <strong>Google Play</strong>.</li>
+        <li>
+          Search for <strong>Android System WebView</strong> and tap
+          <strong>Update</strong>. Do the same for <strong>Google Chrome</strong>.
+        </li>
+        <li>Close The Butterfly Garden and open it again.</li>
+      </ol>
+      <p>Your garden is kept on this phone, and nothing in it has changed.</p>
+    </main>
+  </body>
+</html>

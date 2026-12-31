@@ -369,7 +369,7 @@ export const shopItems: ShopItemDefinition[] = [
     icon: 'sparkle',
   },
 
-  // ---- Garden Pass exclusives (coming soon) ---------------------------
+  // ---- Garden Pass exclusives -----------------------------------------
   {
     id: 'royal-crown',
     kind: 'cosmetic',

@@ -9,6 +9,11 @@ on:
   # app → Run workflow. Every Play upload needs a new versionCode and uses the
   # upload key, so neither happens as a side effect of a merge.
   workflow_dispatch:
+    inputs:
+      setup_only:
+        type: boolean
+        description: 'First internal setup bundle only, before Play provides a licence key. Garden Pass disabled.'
+        default: false
 
 permissions:
   contents: read
@@ -55,6 +60,8 @@ jobs:
           cache-provider: basic
       - name: Install dependencies
         run: npm ci
+      - name: Test Play build checks
+        run: node --test scripts/check-play-release.test.mjs
       - name: Build the Android web bundle
         run: npm run build:android
       - name: Bundle budgets
@@ -63,9 +70,13 @@ jobs:
         run: node scripts/check-budgets.mjs --dist dist-android
       - name: Copy it into the Android project
         run: npx cap sync android
+      - name: Compare the synced assets with the fresh build
+        run: node scripts/check-play-release.mjs --sync-only
       - name: Lint, unit-test and build
         working-directory: android
-        run: ./gradlew lintRelease testReleaseUnitTest assembleDebug bundleRelease
+        # Every deprecation is printed where it comes from, not summed up in
+        # one line, so a new one in build.gradle is seen on its own PR.
+        run: ./gradlew --warning-mode all lintRelease testReleaseUnitTest assembleDebug bundleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -174,6 +185,10 @@ jobs:
         run: npm run build:android
       - name: Copy it into the Android project
         run: npx cap sync android
+      - name: Check the synced Android app and Garden Pass licence before signing
+        env:
+          PLAY_SETUP_ONLY: ${{ inputs.setup_only }}
+        run: node scripts/check-play-release.mjs
       - name: Restore the upload key
         env:
           KEYSTORE_BASE64: ${{ secrets.BG_UPLOAD_KEYSTORE_BASE64 }}
@@ -210,7 +225,7 @@ jobs:
       - name: Upload signed bundle and APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: butterfly-garden-play-release-${{ github.run_number }}
+          name: butterfly-garden-play-${{ inputs.setup_only && 'setup-only' || 'release' }}-${{ github.run_number }}
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk

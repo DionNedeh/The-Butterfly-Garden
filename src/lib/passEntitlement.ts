@@ -19,6 +19,8 @@ import type { Unsubscribe } from './native'
 const CHECKING: PassStatus = { state: 'checking', fromCache: false, lapsed: false }
 
 let current: PassStatus = CHECKING
+// A newer request or an event from Play supersedes any reply still in flight.
+let revision = 0
 const listeners = new Set<() => void>()
 
 export function passStatus(): PassStatus {
@@ -31,10 +33,21 @@ export function subscribeToPassStatus(listener: () => void): Unsubscribe {
 }
 
 export function setPassStatus(next: PassStatus): void {
+  revision++
+  publish(next)
+}
+
+/** Dismissing a notice must not cancel the check that may restore access. */
+export function clearPassNotice(): void {
+  publish({ ...current, lapsed: false })
+}
+
+function publish(next: PassStatus): void {
   if (
     next.state === current.state &&
     next.fromCache === current.fromCache &&
-    next.lapsed === current.lapsed
+    next.lapsed === current.lapsed &&
+    String(next.packs) === String(current.packs)
   )
     return
   current = next
@@ -46,7 +59,9 @@ export function setPassStatus(next: PassStatus): void {
  * gardener's own request is what wakes Google's Billing Library.
  */
 export async function refreshPassStatus(): Promise<void> {
-  setPassStatus(await getPassStatus({ ask: true }))
+  const request = ++revision
+  const next = await getPassStatus({ ask: true })
+  if (request === revision) setPassStatus(next)
 }
 
 /**
@@ -54,9 +69,24 @@ export async function refreshPassStatus(): Promise<void> {
  * device is following a subscription (otherwise the state is "unasked");
  * after that, every change Play reports, including the native re-check each
  * time a subscriber reopens the app.
+ *
+ * A subscriber this device confirmed recently is answered at once with that
+ * confirmation (fromCache), so the Pass's outfits and scenes stay on screen
+ * while Play is slow; Play's own answer then follows as a change and
+ * replaces it. Once Play has spoken, the start-up answer, which may be the
+ * provisional one, is never let back over it.
  */
 export function trackPassStatus(): Unsubscribe {
-  const stop = onPassStatusChange(setPassStatus)
-  void getPassStatus({ ask: false }).then(setPassStatus)
-  return stop
+  const request = ++revision
+  let stopped = false
+  const stop = onPassStatusChange((next) => {
+    if (!stopped) setPassStatus(next)
+  })
+  void getPassStatus({ ask: false }).then((next) => {
+    if (!stopped && request === revision) setPassStatus(next)
+  })
+  return () => {
+    stopped = true
+    stop()
+  }
 }

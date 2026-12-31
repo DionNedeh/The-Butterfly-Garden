@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { gardenBackdrops } from '../../lib/appearance'
 import { shopItems } from '../../data/shopItems'
-import { refreshPassStatus, setPassStatus } from '../../lib/passEntitlement'
+import { clearPassNotice, refreshPassStatus, setPassStatus } from '../../lib/passEntitlement'
 import { summariseOffers, type OfferSummary } from '../../lib/passOffers'
+import { dismissPassLapseNotice } from '../../lib/playBilling'
 import {
-  dismissPassLapseNotice,
   getPassOffers,
   managePassSubscription,
   subscribeToPass,
   type PurchaseOutcome,
-} from '../../lib/playBilling'
+} from '../../lib/passPurchase'
 import { usePassStatus } from '../../hooks/usePassStatus'
 
 const passOutfits = shopItems
@@ -44,8 +44,6 @@ export function GardenPassPanel({
   onOpenCare: () => void
 }) {
   const status = usePassStatus()
-  const [offers, setOffers] = useState<OfferSummary[]>()
-  const [offersReachable, setOffersReachable] = useState(true)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
 
@@ -56,18 +54,6 @@ export function GardenPassPanel({
   }, [])
 
   const showOffers = status.state === 'inactive'
-  useEffect(() => {
-    if (!showOffers) return
-    let current = true
-    void getPassOffers().then(({ offers: found, reachable }) => {
-      if (!current) return
-      setOffers(summariseOffers(found))
-      setOffersReachable(reachable)
-    })
-    return () => {
-      current = false
-    }
-  }, [showOffers])
 
   const subscribe = async (offer: OfferSummary) => {
     setBusy(true)
@@ -87,11 +73,9 @@ export function GardenPassPanel({
   }
 
   const dismissLapse = () => {
-    setPassStatus({ ...status, lapsed: false })
+    clearPassNotice()
     void dismissPassLapseNotice()
   }
-
-  const hasTrial = offers?.some((offer) => offer.hasFreeTrial) ?? false
 
   return (
     <section className="pass-hero pass-panel" aria-labelledby="pass-title">
@@ -100,7 +84,7 @@ export function GardenPassPanel({
         <h2 id="pass-title">The Garden Pass</h2>
         <p>An optional subscription that opens a little more of the garden:</p>
         <ul className="pass-includes">
-          <li>Seasonal regalia: {passOutfits.join(', ')}</li>
+          <li>Exclusive outfits: {passOutfits.join(', ')}</li>
           <li>Extra scenes: {passScenes.join(' and ')}</li>
           <li>Up to three of your own images as garden backdrops</li>
         </ul>
@@ -112,9 +96,11 @@ export function GardenPassPanel({
         {status.lapsed && status.state !== 'active' && (
           <div className="pass-lapse" role="status">
             <p>
-              {status.state === 'suspended' || status.state === 'pending'
-                ? 'Its outfits, scenes and your own backdrops are resting, not deleted, and come back once the payment goes through.'
-                : 'Your Garden Pass has ended. Its outfits, scenes and your own backdrops are resting, not deleted, and come back if you subscribe again.'}
+              {status.state === 'suspended'
+                ? 'Its outfits, scenes and your own backdrops are resting, not deleted, and come back when the Pass resumes.'
+                : status.state === 'pending'
+                  ? 'Its outfits, scenes and your own backdrops are resting, not deleted, and come back once the payment goes through.'
+                  : 'Your Garden Pass has ended. Its outfits, scenes and your own backdrops are resting, not deleted, and come back if you subscribe again.'}
             </p>
             <button className="text-button" onClick={dismissLapse}>
               Dismiss
@@ -150,12 +136,20 @@ export function GardenPassPanel({
           </p>
         )}
 
+        {/* Play reports account hold (a payment that failed) and a pause the
+            gardener chose alike, and the app has no server to ask which, so
+            the words hold for both and the button opens the page that fixes
+            either. */}
         {status.state === 'suspended' && (
-          <p role="status">
-            Your Garden Pass is on hold because Google Play could not take the
-            last payment. Update your payment method in Google Play to open it
-            again.
-          </p>
+          <>
+            <p role="status">
+              Your Garden Pass is on hold or paused in Google Play. Open your
+              Google Play subscriptions to resume it or update your payment.
+            </p>
+            <button className="secondary-button" onClick={() => void manage()}>
+              Open Google Play subscriptions
+            </button>
+          </>
         )}
 
         {status.state === 'unavailable' && (
@@ -179,49 +173,7 @@ export function GardenPassPanel({
           </p>
         )}
 
-        {showOffers && (
-          <div className="pass-offers">
-            {offers === undefined ? (
-              <p role="status">Loading prices from Google Play…</p>
-            ) : offers.length === 0 ? (
-              <p role="status">
-                {offersReachable
-                  ? 'The Garden Pass is not on sale in your Google Play country right now.'
-                  : 'Google Play cannot be reached right now. Please try again when you are connected.'}
-              </p>
-            ) : (
-              <>
-                <ul className="pass-offer-list">
-                  {offers.map((offer) => (
-                    <li className="pass-offer" key={offer.key}>
-                      <div>
-                        <strong>{offer.plan}</strong>
-                        <span>{offer.summary}</span>
-                      </div>
-                      <button
-                        className="primary-button"
-                        disabled={busy}
-                        aria-label={`Subscribe: ${offer.plan}, ${offer.summary}`}
-                        onClick={() => void subscribe(offer)}
-                      >
-                        Subscribe
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pass-terms">
-                  Subscriptions renew automatically at the price shown until
-                  you cancel.
-                  {hasTrial &&
-                    ' A free trial becomes the paid plan at its end unless you cancel before then, and you are not charged if you do.'}{' '}
-                  You can cancel at any time in Google Play; the Pass stays
-                  open until the end of the period you have paid for. Payment
-                  is charged to your Google Play account.
-                </p>
-              </>
-            )}
-          </div>
-        )}
+        {showOffers && <PassOffers busy={busy} subscribe={subscribe} />}
 
         {note && (
           <p className="shop-feedback" role="status">
@@ -245,5 +197,81 @@ export function GardenPassPanel({
         <small>Outfits · scenes · your own images</small>
       </div>
     </section>
+  )
+}
+
+// Unmount with the inactive state. Never reuse prices or tokens from before
+// a subscription, hold or loss of connection while loading a fresh answer.
+function PassOffers({ busy, subscribe }: {
+  busy: boolean
+  subscribe: (offer: OfferSummary) => Promise<void>
+}) {
+  const [offers, setOffers] = useState<OfferSummary[]>()
+  const [offersReachable, setOffersReachable] = useState(true)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let current = true
+    void getPassOffers().then(({ offers: found, reachable }) => {
+      if (!current) return
+      setOffers(reachable ? summariseOffers(found) : [])
+      setOffersReachable(reachable)
+    })
+    return () => {
+      current = false
+    }
+  }, [attempt])
+
+  const hasTrial = offers?.some((offer) => offer.hasFreeTrial) ?? false
+  return (
+    <div className="pass-offers">
+      {offers === undefined ? (
+        <p role="status">Loading prices from Google Play…</p>
+      ) : offers.length === 0 ? (
+        <>
+          <p role="status">
+            {offersReachable
+              ? 'Google Play has no Garden Pass plans available for this account right now.'
+              : 'Google Play cannot be reached right now. Please try again when you are connected.'}
+          </p>
+          <button className="secondary-button" onClick={() => {
+            setOffers(undefined)
+            setAttempt((value) => value + 1)
+          }}>
+            Reload prices
+          </button>
+        </>
+      ) : (
+        <>
+          <ul className="pass-offer-list">
+            {offers.map((offer) => (
+              <li className="pass-offer" key={offer.key}>
+                <div>
+                  <strong>{offer.plan}</strong>
+                  <span>{offer.summary}</span>
+                </div>
+                <button
+                  className="primary-button"
+                  disabled={busy}
+                  aria-label={`Subscribe: ${offer.plan}, ${offer.summary}`}
+                  onClick={() => void subscribe(offer)}
+                >
+                  Subscribe
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="pass-terms">
+            Subscriptions renew automatically at the price shown until
+            you cancel.
+            {hasTrial &&
+              ' A free trial becomes the paid plan at its end unless you cancel before then, and you are not charged if you do.'}{' '}
+            You can cancel at any time in Google Play; the Pass stays
+            open until the end of the period you have paid for. Payment
+            is charged to your Google Play account.
+          </p>
+        </>
+      )}
+    </div>
   )
 }

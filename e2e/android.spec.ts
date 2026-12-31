@@ -74,6 +74,15 @@ test('runs from the root with no service worker, install prompt or offline banne
   expect(errors).toEqual([])
 })
 
+test('carries the page Capacitor shows when the WebView is too old', async ({ page }) => {
+  const response = await page.goto('/webview-update.html')
+  expect(response?.status()).toBe(200)
+  await expect(
+    page.getByRole('heading', { name: 'The garden needs a newer Android System WebView' }),
+  ).toBeVisible()
+  expect(await seriousViolations(page, 'Android WebView update page')).toEqual([])
+})
+
 test('Settings speaks of the app on this phone, with an About section', async ({
   page,
 }) => {
@@ -285,6 +294,61 @@ test('the Android-only pages have no serious accessibility violations', async ({
   offenders.push(...(await seriousViolations(page, 'Notices')))
   expect(offenders).toEqual([])
 })
+
+// Simulate just the existing Capacitor contract. These are the UI fixtures
+// from passOffers.test.ts, never Console prices or real Play offer tokens.
+for (const plan of ['monthly', 'yearly'] as const) {
+  test(`a simulated ${plan} Play checkout opens the redesigned garden's Pass features`, async ({ page }) => {
+    await page.addInitScript(() => {
+      let active = false
+      const status = () => ({ state: active ? 'active' : 'inactive', fromCache: false, lapsed: false })
+      const offers = [
+        { basePlanId: 'monthly', billingPeriod: 'P1M', formattedPrice: '£2.49', priceMicros: 2_490_000 },
+        { basePlanId: 'yearly', billingPeriod: 'P1Y', formattedPrice: '£19.99', priceMicros: 19_990_000 },
+      ].map(({ basePlanId, ...price }) => ({
+        basePlanId,
+        offerToken: `${basePlanId}-base-token`,
+        phases: [{ ...price, currency: 'GBP', cycles: 0, recurrence: 'infinite' }],
+      }))
+      Object.assign(window, {
+        Capacitor: {
+          PluginHeaders: [{
+            name: 'GardenBilling',
+            methods: ['getStatus', 'getOffers', 'subscribe'].map((name) => ({ name, rtype: 'promise' })),
+          }],
+          nativePromise: (_plugin: string, method: string, options: { offerToken?: string }) => {
+            if (method === 'getStatus') return Promise.resolve(status())
+            if (method === 'getOffers') return Promise.resolve({ reachable: true, offers })
+            if (method === 'subscribe' && offers.some((offer) => offer.offerToken === options.offerToken)) {
+              document.body.dataset.checkoutToken = options.offerToken
+              active = true
+              return Promise.resolve({ outcome: 'purchased', status: status() })
+            }
+            return Promise.reject(new Error('Unexpected billing method'))
+          },
+        },
+      })
+    })
+    await page.goto('/')
+    await enterGarden(page)
+    await goTo(page, 'Shop')
+    await page.locator('.shop-tabs').getByRole('button', { name: 'Garden Pass', exact: true }).click()
+    const buttons = page.getByRole('button', { name: /^Subscribe:/ })
+    await expect(buttons).toHaveCount(2)
+    await expect(buttons.nth(0)).toHaveAccessibleName('Subscribe: Monthly, £2.49 a month')
+    await expect(buttons.nth(1)).toHaveAccessibleName('Subscribe: Yearly, £19.99 a year')
+    await expect(page.locator('.pass-terms')).not.toContainText('free trial')
+    await buttons.nth(plan === 'monthly' ? 0 : 1).click()
+    await expect(page.locator('body')).toHaveAttribute('data-checkout-token', `${plan}-base-token`)
+    await expect(page.getByText(/Your Garden Pass is open/)).toBeVisible()
+    await expect(buttons).toHaveCount(0)
+    await page.getByRole('button', { name: 'Explore backdrops' }).click()
+    for (const name of ['Twilight Orchard', 'Cloud Garden']) {
+      await expect(page.locator('.scene-card').filter({ hasText: name }).getByRole('button')).toBeEnabled()
+    }
+    await expect(page.getByRole('button', { name: /Add your own backdrop/ })).toBeEnabled()
+  })
+}
 
 test('the Garden Pass speaks of Google Play, and says when Play cannot be reached', async ({
   page,
@@ -559,7 +623,7 @@ async function setAppActive(page: Page, isActive: boolean) {
   }, isActive)
 }
 
-test('the auto-lock waits while a sighting is written and its photo chosen, and locks once it is put away', async ({
+test('the auto-lock waits while a sighting is written and its photo chosen, locks once it is put away, and waits no longer than twice its time', async ({
   page,
 }) => {
   test.slow()
@@ -595,7 +659,8 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   await expect(choice).toHaveAccessibleDescription(/^It waits while you are choosing a photo or a file/)
 
   // A sighting begun, and a photo chosen: the picker sends the app to the
-  // background for longer than the auto-lock allows.
+  // background for longer than the auto-lock's minute, but inside the twice
+  // that it waits at most (D-5).
   await goTo(page, 'Guide')
   await page.getByRole('button', { name: 'Log a Monarch sighting' }).click()
   const dialog = page.getByRole('dialog', { name: 'Log a sighting' })
@@ -603,7 +668,7 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   const chooser = page.waitForEvent('filechooser')
   await dialog.getByLabel('Add a photo, if you like').click()
   await setAppActive(page, false)
-  await page.clock.fastForward('05:00')
+  await page.clock.fastForward('01:30')
   await setAppActive(page, true)
   await (await chooser).setFiles('src/assets/thumb-cottage-bloom.webp')
   const resting = page.getByRole('heading', { level: 1, name: 'Your garden is resting' })
@@ -611,9 +676,9 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   await expect(dialog.getByLabel('A few words, if you like')).toHaveValue(note)
   await expect(resting).toHaveCount(0)
 
-  // Still open with its words, out of sight again: it waits.
+  // Still open with its words, out of sight again inside the limit: it waits.
   await setAppActive(page, false)
-  await page.clock.fastForward('05:00')
+  await page.clock.fastForward('01:30')
   await setAppActive(page, true)
   await expect(dialog.getByLabel('A few words, if you like')).toHaveValue(note)
   await expect(resting).toHaveCount(0)
@@ -625,6 +690,19 @@ test('the auto-lock waits while a sighting is written and its photo chosen, and 
   await page.clock.fastForward('01:30')
   await setAppActive(page, true)
   await expect(resting).toBeVisible()
+  await page.getByLabel('Passcode', { exact: true }).fill(passcode)
+  await page.getByRole('button', { name: 'Open my garden' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'How the garden works' })).toBeFocused(deriving)
+
+  // A sighting left open past twice the minute out of sight: it locks anyway,
+  // and the lock screen says the sighting was not kept.
+  await page.getByRole('button', { name: 'Log a Monarch sighting' }).click()
+  await dialog.getByLabel('A few words, if you like').fill(note)
+  await setAppActive(page, false)
+  await page.clock.fastForward('05:00')
+  await setAppActive(page, true)
+  await expect(resting).toBeVisible()
+  await expect(page.getByText('The sighting you were writing was not saved when the garden locked.')).toBeVisible()
   await page.getByLabel('Passcode', { exact: true }).fill(passcode)
   await page.getByRole('button', { name: 'Open my garden' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'How the garden works' })).toBeFocused(deriving)

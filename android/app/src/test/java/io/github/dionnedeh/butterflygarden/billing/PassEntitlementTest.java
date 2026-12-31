@@ -2,6 +2,7 @@ package io.github.dionnedeh.butterflygarden.billing;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import io.github.dionnedeh.butterflygarden.billing.PassEntitlement.Decision;
@@ -32,6 +33,16 @@ public class PassEntitlementTest {
 
     private static Decision fromPlay(long previouslyVerifiedAt, Purchase... purchases) {
         return PassEntitlement.fromPlay(Arrays.asList(purchases), previouslyVerifiedAt, NOW);
+    }
+
+    @Test
+    public void offersOnlyTheTwoBasePlansWithTheirActualBillingPeriod() {
+        assertTrue(PassEntitlement.launchPlan("monthly", null, "P1M"));
+        assertTrue(PassEntitlement.launchPlan("yearly", null, "P1Y"));
+        assertFalse(PassEntitlement.launchPlan("yearly", null, "P1M"));
+        assertFalse(PassEntitlement.launchPlan("monthly", null, "P1Y"));
+        assertFalse(PassEntitlement.launchPlan("monthly", "free-week", "P1M"));
+        assertFalse(PassEntitlement.launchPlan(null, null, "P1Y"));
     }
 
     @Test
@@ -143,6 +154,48 @@ public class PassEntitlementTest {
     public void trustedTimeGivesNoRunningTimeAcrossBootsOrWhenTheBootIsUnknown() {
         assertEquals(NOW, PassEntitlement.trustedNow(NOW - DAY, 9 * DAY, 4, NOW, DAY, 3));
         assertEquals(NOW, PassEntitlement.trustedNow(NOW - DAY, 9 * DAY, -1, NOW, DAY, -1));
+    }
+
+    @Test
+    public void aSubscriberConfirmedRecentlyStartsWithThePassOpen() {
+        Decision decision = PassEntitlement.provisional(NOW - 2 * DAY, NOW);
+        assertEquals(State.ACTIVE, decision.state);
+        assertTrue(decision.fromCache);
+        // Kept as it was: only Play's own answer moves the confirmation on.
+        assertEquals(NOW - 2 * DAY, decision.verifiedActiveAt);
+        assertFalse(decision.lapsed);
+    }
+
+    @Test
+    public void theProvisionalAnswerKeepsTheSevenDayAllowance() {
+        assertEquals(State.ACTIVE, PassEntitlement.provisional(NOW - 7 * DAY, NOW).state);
+        assertNull(PassEntitlement.provisional(NOW - 7 * DAY - 1, NOW));
+    }
+
+    @Test
+    public void noProvisionalAnswerForSomeoneNeverConfirmed() {
+        assertNull(PassEntitlement.provisional(0, NOW));
+    }
+
+    @Test
+    public void aClockTurnedBackGivesNoProvisionalAnswer() {
+        // The confirmation reads later than now: the clock went back.
+        assertNull(PassEntitlement.provisional(NOW + DAY, NOW));
+        // Held still through eight days of running time on one boot, the
+        // trusted time has moved on regardless, and the allowance with it.
+        long trusted = PassEntitlement.trustedNow(NOW, 9 * DAY, 3, NOW, DAY, 3);
+        assertNull(PassEntitlement.provisional(NOW, trusted));
+    }
+
+    @Test
+    public void playsAnswerReplacesTheProvisionalOne() {
+        // Opened provisionally at start-up, then Play says the Pass ended:
+        // it closes, and the gardener is told it lapsed.
+        assertEquals(State.ACTIVE, PassEntitlement.provisional(NOW - DAY, NOW).state);
+        Decision answered = fromPlay(NOW - DAY);
+        assertEquals(State.INACTIVE, answered.state);
+        assertTrue(answered.lapsed);
+        assertEquals(0, answered.verifiedActiveAt);
     }
 
     @Test

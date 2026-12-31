@@ -17,6 +17,9 @@ All of them are rendered from the Android build by
 `scripts/play-store-assets.mjs` (instructions at the top of that file), so
 they can be regenerated whenever the app changes. The garden in them is a
 demonstration garden; every pixel is the real app.
+The 4.0 drafts use the redesigned Android web bundle in desktop Chrome.
+Compare them with the final Play-installed build on a phone before submission.
+The PWA install screenshots are a separate task in P-5.
 
 Spec source: https://support.google.com/googleplay/android-developer/answer/9866151
 
@@ -24,11 +27,12 @@ Spec source: https://support.google.com/googleplay/android-developer/answer/9866
 
 **App name** (20 / 30): The Butterfly Garden
 
-**Short description** (76 / 80):
+**Short description** (74 / 80):
 
-> Small acts of self-care grow a private butterfly garden. No account, no ads.
+> Check in, breathe and grow a private butterfly garden. No account, no ads.
 
-**Full description** (well under 4,000):
+**Full description** (2,915 / 4,000, counted as pasted into Play Console:
+each paragraph and each bullet on one line, a blank line between sections):
 
 > The Butterfly Garden is a gentle, private self-care companion. Each small act
 > of care — a mood check-in, a goal kept, a moment of reflection — earns
@@ -42,32 +46,72 @@ Spec source: https://support.google.com/googleplay/android-developer/answer/9866
 >   chrysalises and butterflies
 > • Meet 25 real butterfly species, each with field notes and the plants they need
 > • Care for your companions, dress them up, and choose how they fly
-> • Seven illustrated scenes, a starry night mode, and five soundscapes made
->   on your phone
+> • Seven illustrated scenes, each with its own painting for night, and five
+>   soundscapes made on your phone
+> • Add a daily garden visit to your phone's calendar as a gentle reminder; the
+>   app itself sends no notifications
+>
+> A QUIETER MOMENT
+> • Breathe with a butterfly: slow, guided breathing for one, three or five
+>   minutes, its wings opening as you breathe in
+> • Write a comfort plan for harder days: what helps, who you can reach and
+>   what matters to you, in your own words
+> • A support page points you to helplines if you need someone to talk to now
+>
+> LOOKING BACK
+> • Each Sunday evening, a letter from Marigold, your monarch garden guide,
+>   about your week: no scores, no advice
+> • Your garden's year looks back at the weather of your days, who arrived and
+>   the lines you starred, and ends with a postcard made on your phone
+> • A field book for the real butterflies and plants you notice outdoors, with
+>   a few words and a photo if you like
 >
 > PRIVATE BY DESIGN
-> • No account, no ads, no analytics or tracking in the app
-> • Everything you write stays on your phone and is never uploaded
-> • Works fully offline
-> • Save a backup file wherever you choose, and restore it any time
+> • No account, no ads, no analytics or tracking
+> • Everything you write, and every photo you add, stays on your phone and is
+>   never uploaded
+> • Lock your garden with a passcode, with a recovery code in case you forget it
+> • Save a backup wherever you choose, or a protected backup locked with a
+>   passphrase, and restore it any time
+> • Works offline (the Garden Pass checks in with Google Play now and then)
 >
 > THE GARDEN PASS (OPTIONAL)
 > The Garden Pass is an optional subscription through Google Play that adds
-> seasonal outfits, extra scenes and your own images as garden backdrops.
-> Everything else in the garden is free. The subscription renews automatically
-> until you cancel it in Google Play.
+> four exclusive outfits for your companions (the Royal Monarch Crown, Aurora
+> Veil, Rainbow Trail and Celestial Cape), two extra scenes (Twilight Orchard
+> and Cloud Garden), and up to three of your own images as garden backdrops.
+> Everything else in the garden is free, including breathing and the comfort
+> plan. The app talks to Google Play only for the Garden Pass. The
+> subscription renews automatically until you cancel it in Google Play. If it
+> ends, nothing is deleted: Pass items are put away until you subscribe again.
 >
 > A NOTE ON WELLBEING
 > The Butterfly Garden is a self-care companion, not a medical device. It does
-> not diagnose, treat, cure or prevent any medical condition. If you are
-> struggling, please talk to a healthcare professional.
+> not diagnose, treat, cure or prevent any medical condition, and its
+> breathing exercise and comfort plan are not therapy. If you are struggling,
+> please talk to a healthcare professional.
+
+Each line above is backed by the code as of 29 November 2026; check them again
+whenever a feature changes. The species count is `species` in
+`src/data/content.ts` (its test pins 25); the scenes and their night paintings
+are `gardenBackdrops` in `src/lib/appearance.ts` and `backdropAssets` in
+`src/data/backdropAssets.ts`; the soundscapes are `ambientTracks` in
+`src/data/ambientTracks.ts`, synthesised in `src/lib/soundscapes.ts`; the
+Pass's outfits are the `premium` items in `src/data/shopItems.ts`, and its
+three features are `GARDEN_PASS_FEATURES` in `src/lib/gardenPass.ts` (Pass
+scenes are the `pass` unlocks in `appearance.ts`, image spaces
+`CUSTOM_BACKDROP_SLOTS` in `src/lib/customBackdrops.ts`). The "no
+notifications" line holds while the merged manifest asks for no notification
+permission. "No analytics or tracking" is about the app's own code; the Play
+Billing Library's own reporting is covered by the Data safety answer below,
+which is why the Pass paragraph says when the app talks to Google Play.
 
 The wellbeing note is there because Google's Health apps policy asks health and
 wellness apps to state it in the description:
 https://support.google.com/googleplay/android-developer/answer/16679511
 
-**Category:** Lifestyle is the safer choice. Health & Fitness also fits, but
-see the Health apps declaration below.
+**Category.** Review Lifestyle and Health & Fitness against the actual
+functionality and the Health apps declaration below.
 
 **Privacy policy URL:** https://dionnedeh.github.io/The-Butterfly-Garden/privacy.html
 (live, and redeployed with each release). The same page is inside
@@ -76,8 +120,10 @@ https://support.google.com/googleplay/android-developer/answer/10144311
 
 ## Play Console declarations (drafts)
 
-**App access:** all functionality is available without special access (no
-login).
+**App access.** There is no garden login. The optional Garden Pass restricts
+outfits, scenes and personal backdrops to subscribers. Check the current
+reviewer access form and provide working review instructions for those
+features before submission. Never include signing secrets.
 
 **Ads:** the app contains no ads.
 
@@ -92,11 +138,10 @@ under 13 brings the whole Families policy in. Google may also question a
 listing whose art looks child-directed, so answer the "appeals to children"
 question honestly: https://support.google.com/googleplay/android-developer/answer/9867159
 
-**Health apps declaration:** required of every app. The closest fit is
-Health and fitness → "Stress Management, Relaxation, Mental Acuity". Avoid the
-Medical group's "Mental and Behavioral Health": Play's account rules say
-health apps such as medical apps need an organisation account, and this app
-makes no medical claims. https://support.google.com/googleplay/android-developer/answer/14738291
+**Health apps declaration.** Review the [current definitions](https://support.google.com/googleplay/android-developer/answer/14738291)
+against the mood journal, breathing exercise, comfort plan and support
+resources. Declare every applicable category and check account eligibility
+before submission.
 
 **Data safety** (re-checked against the code on 1 November 2026):
 - The app's own code collects nothing: "collect" means sending data off the
@@ -153,11 +198,35 @@ https://support.google.com/googleplay/android-developer/answer/10463498
 - **Device verification** for new personal accounts: sign in to the Play
   Console app on a real, non-rooted Android 10+ phone.
   https://support.google.com/googleplay/android-developer/answer/14316361
-- **Service fee** on auto-renewing subscriptions: 15% (in the EEA, UK and US
-  from 30 June 2026, 10% + a 5% billing fee). Google collects and remits VAT
-  or sales tax in the EU, UK, most US states and many other countries.
-  https://support.google.com/googleplay/android-developer/answer/112622 ·
-  https://support.google.com/googleplay/android-developer/answer/138000
+- **Service fees.** Review the [current subscription fee schedule](https://support.google.com/googleplay/android-developer/answer/112622)
+  and [15% tier enrollment](https://support.google.com/googleplay/android-developer/answer/10632485)
+  separately from configuring the subscription and base plans.
+
+## Garden Pass configuration for 4.0
+
+Use the existing draft with application ID `io.github.dionnedeh.butterflygarden`.
+The free app has one subscription, `garden_pass`, defined in
+[`PassEntitlement.java`](../../android/app/src/main/java/io/github/dionnedeh/butterflygarden/billing/PassEntitlement.java).
+Both plans unlock the same features. [D-1](../plans/future-update.md) records
+the following amounts without specifying a currency. Confirm the currency,
+regions and local price schedule with the owner before entering or activating prices.
+
+| Base plan ID | Auto-renewal period | Amount recorded in D-1 |
+| --- | --- | --- |
+| `monthly` | One month (`P1M`) | 4.99 |
+| `yearly` | One year (`P1Y`) | 49.99 |
+
+No trial or promotional offer is planned. The native plugin accepts only the
+two regular renewing plans and sends Play's localized prices and offer tokens
+to the app. Test fixtures have no bearing on Console prices. See Google's
+[subscription configuration guide](https://support.google.com/googleplay/android-developer/answer/140504).
+
+The Pass includes the Royal Monarch Crown, Aurora Veil, Rainbow Trail and
+Celestial Cape, the Twilight Orchard and Cloud Garden scenes and three
+personal backdrop slots. They all use one entitlement. Nectar and Stardust
+are earned in the garden. Vee Bees are a preview of future work.
+No one-time product is on sale. P-23 includes ownership checks for later packs,
+whose actual catalog is undecided (D-46). Do not register test fixture IDs.
 
 ## Release steps
 
@@ -166,46 +235,45 @@ Before each release, check every number on the support page
 `SUPPORT_CHECKED_ON` to that day: `npm test` fails once a release is dated
 (`releasedOn`) more than 30 days after it.
 
-1. **Create the upload key** on your own computer (any Java install, or
-   Android Studio's `jbr/bin/keytool`), and back up the file and password:
-
-   ```
-   keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
-   ```
-
-2. **Store it in GitHub, never in the repository or a chat.** Settings →
-   Environments → New environment `play-release` → Deployment branches:
-   *Selected branches* → `main` (and, optionally, Required reviewers: you).
-   Add four environment secrets:
-   - `BG_UPLOAD_KEYSTORE_BASE64`: the file as base64 (`base64 -w0 upload.jks`
-     on Linux, `base64 -i upload.jks` on macOS, or in PowerShell
-     `[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload.jks"))`)
-   - `BG_UPLOAD_KEYSTORE_PASSWORD`, `BG_UPLOAD_KEY_ALIAS` (`upload`),
-     `BG_UPLOAD_KEY_PASSWORD`
-3. **Build:** Actions → Android app → Run workflow (on `main`). The run's
-   artifacts hold `app-release.aab` (for Play) and `app-release.apk`; they
-   are kept for three days.
-4. **Play Console:** create the app (App, Free, with in-app purchases); fill
-   in the declarations above; upload the `.aab` to Internal testing. New apps
-   use Play App Signing: Google holds the app signing key and your upload key
-   only proves uploads are yours.
-5. **Licence key:** Monetize with Play → Monetization setup → Licensing.
-   It is a public key; paste it in chat or into
-   `android/app/src/main/res/values/garden_pass.xml`. Until it is there the
-   app says the Pass is not set up and grants nothing.
-6. **Subscription:** Monetize → Subscriptions → create `garden_pass`, with
-   auto-renewing base plans `monthly` and `yearly`, your prices, and
-   optionally a free-trial offer for new subscribers. Play's grace period
-   and account hold defaults are fine: during a grace period Play still
-   reports the purchase, so the Pass stays open; during account hold the app
-   asks Play for suspended subscriptions too, closes the Pass and tells the
-   gardener to fix the payment in Google Play.
+1. Confirm the draft, application ID, payments verification, payout method,
+   public contact information and any service-fee enrollment decisions.
+   Review the declarations, SDK data disclosures, privacy URL, listing,
+   age range and merged release manifest including Play Billing permission.
+2. Confirm custody and backup of the authorized upload key and verify
+   [Play App Signing](https://developer.android.com/studio/publish/app-signing).
+   The main-only `play-release` environment needs `BG_UPLOAD_KEYSTORE_BASE64`,
+   `BG_UPLOAD_KEYSTORE_PASSWORD`, `BG_UPLOAD_KEY_ALIAS` and `BG_UPLOAD_KEY_PASSWORD`.
+   Keep signing material out of the repository, chat and logs.
+3. Obtain the app's public RSA licence key from Play Console when available.
+   Put only that one-line public value in
+   `android/app/src/main/res/values/garden_pass.xml`. A missing or malformed
+   key disables offers and purchases and blocks the normal signing job.
+   `node scripts/check-play-release.mjs` runs after Capacitor sync. It checks
+   key format and local assets. A real licence-test purchase must prove
+   the key matches this app.
+4. For an approved manual Android build from reviewed `main`, confirm
+   the workflow run number used for `versionCode` exceeds every prior upload.
+   If Play requires a first bundle before providing a key, **only for that
+   initial internal setup**, the manual workflow has a `setup_only` input.
+   It requires an empty key and labels the artifact `setup-only`. Never
+   promote that build. Leave the input off for all billing tests and releases.
+5. Verify the upload certificate and signatures, review the actual bundle
+   and use `android/app/build/outputs/bundle/release/app-release.aab` for Play
+   internal testing. The companion APK is at
+   `android/app/build/outputs/apk/release/app-release.apk`.
+   After a setup-only build, repeat the checks and use a new, higher code
+   with the correct key before testing subscriptions.
+6. Configure `garden_pass` and activate both base plans above in the intended
+   countries. Review grace period, account hold, pause and resubscription
+   settings. Match the tester's Play country to an active region.
 7. **License testers:** Setup → License testing. Testers buy with test
    payment methods, test subscriptions renew within minutes, and a tester
    can even buy on a sideloaded debug APK from CI as long as the package name
    matches. Google's Play Billing Lab app can force grace period or account
    hold. https://developer.android.com/google/play/billing/test
-8. **Closed test** with 12+ testers for 14 days, then apply for production.
+8. Verify production-access requirements in this account. For personal
+   accounts created after 13 November 2023, [Google requires a closed test](https://support.google.com/googleplay/android-developer/answer/14151465)
+   with at least 12 continuously opted-in testers for 14 days before applying.
 
 ## Device test checklist
 
@@ -245,14 +313,24 @@ signed build from Play, and the other way round.
 - [ ] Airplane mode: everything except the Garden Pass works
 - [ ] Settings → Open-source notices: both sections open, including
       "Notices from inside Google's libraries"
-- [ ] Garden Pass, as a license tester: prices shown; subscribe, cancel
-      partway, slow test card → "pending" then open; manage/cancel opens Play;
-      lapse after the test subscription ends → garden notice, Pass items
-      hidden but nothing deleted; resubscribe from Settings → "Manage or
-      cancel in Google Play" → back in the app the Pass opens by itself;
-      account hold (Play Billing Lab) → "on hold", never "ended";
-      reinstall → Pass returns after opening the Garden Pass page; airplane
-      mode → Pass stays open (up to seven days)
+- [ ] Install the keyed build from Play internal testing with an opted-in
+      licence tester. Confirm the selected account and test payment method
+      before any checkout. For each plan compare the local price, period and
+      renewal terms in the panel and Play sheet. Verify successful initial
+      purchase, acknowledgement, renewal, decline, pending completion and
+      cancellation, already-owned recovery and a restart during checkout.
+- [ ] Try all four outfits, both scenes and three images. Check that grace
+      retains access, suspension or expiry hides them without deleting them,
+      and recovery restores selections. Verify a backup or account without
+      the subscription cannot grant access. Test revocation and refunds.
+- [ ] Open subscription management from Settings and the shop. Cancel
+      renewal and verify access through the paid period. Test account hold
+      and pause, resume through Play and confirm automatic refresh on return.
+      Reinstall and open the Pass page to restore. Cold-start offline inside
+      and outside the seven-day allowance, then reconnect.
+- [ ] Verify the update page appears on an old Android System WebView and
+      the app loads with a current WebView. Exercise the lock timeout with
+      a file chooser open. Record device, OS, WebView and version code.
 - [ ] Without ever opening the Garden Pass, Settings shows "Open the Garden
       Pass to check your subscription" (Play is not asked until then)
 

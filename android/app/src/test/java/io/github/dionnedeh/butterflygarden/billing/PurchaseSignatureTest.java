@@ -35,6 +35,14 @@ public class PurchaseSignatureTest {
     }
 
     @Test
+    public void theStoreNeedsAUsablePublicKeyBeforeItCanOfferPurchases() {
+        assertFalse(PurchaseSignature.usableKey(null));
+        assertFalse(PurchaseSignature.usableKey(new byte[0]));
+        assertFalse(PurchaseSignature.usableKey(new byte[] { 1, 2, 3 }));
+        assertTrue(PurchaseSignature.usableKey(play.getPublic().getEncoded()));
+    }
+
+    @Test
     public void acceptsAPurchaseSignedWithTheAppsKey() throws Exception {
         assertTrue(PurchaseSignature.isValid(play.getPublic().getEncoded(), PURCHASE, sign(play, PURCHASE)));
     }
